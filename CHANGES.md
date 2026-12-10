@@ -7,6 +7,16 @@
   `--kiichigo-ref`, or from a local checkout with `--kiichigo-src`), the `dialout` group, the
   systemd service (keeps your `Environment=` lines, replaces chip_interface's), optional
   Mosquitto broker (`--with-broker`) and cloud packages (`--with-cloud`), and checks.
+- Plugin install scripts with **Install / update** and **Uninstall** buttons in Settings →
+  Plugins (as in campi): background jobs with live output, one at a time, uninstall refused
+  while the plugin is enabled. Scripts run as the server's user (no sudo needed for pip);
+  `install_needs_root=True` runs them with `sudo -n`. `scripts/plugin_lib.sh` helpers.
+- Built-in install scripts: `kasa` (python-kasa), `motion` (kiichigo, cloned from
+  kiichigoFirmware; moved out of `scripts/install.sh`, which now calls it), `cloud_sync`
+  (influxdb3-python, boto3, or one of them). python-kasa is no longer in requirements.txt.
+- **Restart HORTIS** (Settings → System, and on a plugin card after an update that needs it):
+  `POST /api/system/restart`, under systemd.
+- Requirements notice a package uninstalled while HORTIS runs, and show installed versions.
 - Tests: a switch test no longer races the switch service's thread pool.
 
 ## 0.1.0 (2026-12-09)

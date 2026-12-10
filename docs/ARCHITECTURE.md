@@ -93,6 +93,16 @@ disappear with it.
 A status thread calls every running plugin's `status()` every 2 s and publishes
 `plugin.<name>.status` when it changed.
 
+**Install scripts** (`core/installer.py`): a plugin's `install_script` runs from the Settings
+page as a background job: one at a time, output kept (3000 lines) and polled by the page,
+30-minute limit. Scripts run as the server's user unless the plugin sets `install_needs_root`
+(then `sudo -n`). The environment carries `HORTIS_DIR`, `HORTIS_VENV`, `HORTIS_USER`;
+`scripts/plugin_lib.sh` recomputes them when sudo has stripped them and always runs pip/git as
+the venv's owner. When a successful install touched packages already in `sys.modules`, the
+record gets `restart_needed`; `POST /api/system/restart` then exits under systemd
+(`Restart=always` starts it again). `scripts/install.sh` calls the same plugin scripts, so the
+command line and the buttons can't drift apart.
+
 ### Switch service (`core/switches.py`) and schedules (`core/schedule.py`)
 
 A switch is anything with `read()` and `write(on)`. The service owns everything else:
@@ -214,6 +224,7 @@ pyserial, paho and asyncio behave normally.
 | `switch-engine` + `switch-io` pool (4) | switches | 1 s |
 | `plugin-status` | plugin manager | 2 s |
 | `capture` pool (8) | capture | per capture |
+| `install-<plugin>` | installer | per install job |
 | paho network loop | mqtt | continuous |
 | `<plugin>:<name>` | each plugin via `ctx.every` / `ctx.spawn` | plugin-defined |
 | `kiichigo-reader` | kiichigo.Controller | continuous |

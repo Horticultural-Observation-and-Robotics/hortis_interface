@@ -42,6 +42,7 @@ from typing import Any, Dict, List, Optional
 from .. import paths
 from ..plugin_api import API_VERSION, Context, PluginDefinition, Routes
 from . import settings as spec_mod
+from .installer import DEFAULT_ACTIONS, Installer, InstallJob
 from .store import read_json, write_json
 
 log = logging.getLogger(__name__)
@@ -72,6 +73,7 @@ class PluginRecord:
     started_at: Optional[float] = None
     settings_warnings: List[str] = field(default_factory=list)
     last_status: Optional[dict] = None
+    restart_needed: bool = False       # an install changed code this process has already loaded
 
 
 class PluginManager:
@@ -96,6 +98,7 @@ class PluginManager:
         self._secrets: Dict[str, dict] = {}
         self._stop = threading.Event()
         self._status_thread: Optional[threading.Thread] = None
+        self.installer = Installer(paths.REPO_DIR, on_finish=self._install_finished)
 
     # ================================================================== discovery
     def discover(self) -> List[str]:
@@ -382,8 +385,78 @@ class PluginManager:
         return out
 
     def requirement_problems(self, name: str) -> List[str]:
-        return [f"{r['name']} is missing ({r['hint']})" for r in self.requirements(name)
-                if r["required"] and not r["ok"]]
+        rec = self._record(name)
+        has_script = self.install_script(rec) is not None
+        return [f"{r['name']} is missing (" + ("press Install / update" if has_script else r["hint"]) + ")"
+                for r in self.requirements(name) if r["required"] and not r["ok"]]
+
+    # ================================================================== install scripts
+    def install_script(self, rec: PluginRecord) -> Optional[Path]:
+        d = rec.definition
+        if d is None or not d.install_script or rec.path is None:
+            return None
+        script = (rec.path / d.install_script).resolve()
+        try:
+            script.relative_to(rec.path.resolve())        # only scripts inside the plugin's folder
+        except ValueError:
+            return None
+        return script if script.is_file() else None
+
+    def install_actions(self, rec: PluginRecord) -> Dict[str, List[str]]:
+        if self.install_script(rec) is None:
+            return {}
+        return dict(rec.definition.install_actions or DEFAULT_ACTIONS)
+
+    def install_info(self, rec: PluginRecord) -> dict:
+        script = self.install_script(rec)
+        if script is None:
+            return {"available": False}
+        needs_root = rec.definition.install_needs_root
+        actions = self.install_actions(rec)
+        job = self.installer.last.get(rec.name)
+        return {
+            "available": True,
+            "actions": [{"label": label, "uninstall": "--uninstall" in args,
+                         "command": self.installer.command_for_humans(script, needs_root, args)}
+                        for label, args in actions.items()],
+            "needs_root": needs_root,
+            "capability": self.installer.capability(needs_root),
+            "job": job.as_dict() if job else None,
+            "busy": self.installer.busy().plugin if self.installer.busy() else None,
+            "restart_needed": rec.restart_needed,
+            "restart_possible": _under_systemd(),
+        }
+
+    def install(self, name: str, action: str) -> InstallJob:
+        rec = self._record(name)
+        script = self.install_script(rec)
+        if script is None:
+            raise PluginError(f"{name} has no install script", 404)
+        actions = self.install_actions(rec)
+        if action not in actions:
+            raise PluginError(f"unknown action {action!r} (available: {', '.join(actions)})", 400)
+        if "--uninstall" in actions[action] and self.enabled(name):
+            raise PluginError(f"disable {rec.definition.title or name} before uninstalling what it needs", 409)
+        try:
+            job = self.installer.start(name, action, script, actions[action], rec.definition.install_needs_root)
+        except PermissionError as e:
+            raise PluginError(str(e), 409) from None
+        except RuntimeError as e:
+            raise PluginError(str(e), 409) from None
+        self._platform.events.emit(f"plugin.{name}.install", job.as_dict(), remember=False)
+        return job
+
+    def _install_finished(self, job: InstallJob) -> None:
+        rec = self.records.get(job.plugin)
+        if rec is not None and rec.definition is not None and job.state == "succeeded":
+            # Python doesn't reload modules: if the plugin's packages were already imported,
+            # the new version is only used after a restart of HORTIS.
+            mods = [getattr(r, "name", "") for r in rec.definition.requirements if hasattr(r, "pip")]
+            if any(m.split(".")[0] in sys.modules for m in mods) and "--uninstall" not in job.command:
+                rec.restart_needed = True
+        self._platform.events.emit(f"plugin.{job.plugin}.install", job.as_dict(), remember=False)
+        if rec is not None:
+            self._announce(rec)
 
     # ================================================================== views
     def ordered_names(self) -> List[str]:
@@ -446,6 +519,7 @@ class PluginManager:
             "secrets_set": {k: bool(v) for k, v in self._secrets.get(name, {}).items()},
             "settings_warnings": rec.settings_warnings,
             "requirements": self.requirements(name),
+            "install": self.install_info(rec),
             "status": self.status_of(rec) if rec.instance is not None else None,
             "routes": rec.routes.rules() if rec.routes else [],
         })
@@ -484,3 +558,8 @@ class PluginManager:
                         self._platform.events.emit(f"plugin.{rec.name}.status", st)
                 except Exception:
                     log.exception("plugin %s: status could not be published", rec.name)
+
+
+def _under_systemd() -> bool:
+    from .installer import under_systemd
+    return under_systemd()

@@ -191,4 +191,5 @@ PLUGIN = PluginDefinition(
         "password": {"type": "string", "default": "", "label": "TP-Link account password"},
     },
     requirements=[PythonPackage("kasa", pip="python-kasa", description="talks to the plugs")],
+    install_script="install.sh",
 )

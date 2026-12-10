@@ -101,11 +101,13 @@ df = pd.read_csv("http://hortis.local/api/export/readings.csv?experiment=LETTUCE
 | Endpoint | Body | |
 |---|---|---|
 | `GET /api/plugins` | | all plugins: name, title, category, source, enabled, state, error, load_error |
-| `GET /api/plugins/<name>` | | plus settings, settings spec, which secrets are set, requirements, status, routes |
+| `GET /api/plugins/<name>` | | plus settings, settings spec, which secrets are set, requirements, `install` (see below), status, routes |
 | `POST /api/plugins/<name>` | `{"settings": {...}, "secrets": {...}}` | any subset; validated as a whole (400 with `errors`). Live settings apply in place, others restart the plugin. An empty secret keeps the stored one. |
 | `POST /api/plugins/<name>/enable` / `disable` / `restart` | | 409 with `requirements` if something required is missing |
 | `POST /api/plugins/<name>/move` | `{"position": 0}` | dashboard order |
 | `POST /api/plugins/rescan` | | find new plugins, retry failed ones |
+| `POST /api/plugins/<name>/install` | `{"action": "Install / update"}` | run the plugin's install script (202 with the job). 409: another install is running, the action uninstalls an enabled plugin, the script needs root without passwordless sudo, or `HORTIS_WEB_INSTALL=0` (the error gives the command to run by hand) |
+| `GET /api/plugins/<name>/install?after=N` | | actions, capability, `restart_needed`, and the last job: `state` (running, succeeded, failed), `exit_code`, `log` lines after line N, `line_count`. Poll it while `state` is running |
 | `GET /plugins/<name>/panel.js` | | the plugin's panel script |
 | `/plugins/<name>/...` | | the plugin's own endpoints |
 
@@ -148,6 +150,7 @@ return `{"ok": true, "job": {...}}` at once. Follow them with `GET /state` or th
 | `GET /api/system/wifi?scan=1` | current network, and nearby ones with `scan` |
 | `POST /api/system/wifi` | `{"ssid": "...", "password": "..."}` |
 | `POST /api/system/reboot` | 202, or 409 if sudo needs a password |
+| `POST /api/system/restart` | restart HORTIS (202). Only when it runs under systemd (409 otherwise): it exits cleanly and systemd starts it again |
 | `GET /api/mqtt` | broker connection state and subscriptions |
 | `GET /api/logs?after=<seq>&level=WARNING` | recent log lines |
 
@@ -165,6 +168,7 @@ Connect with any Socket.IO 4 client and listen for the single event `hortis`:
 | `plugins` | a plugin's summary after enable/disable/start/failure |
 | `plugin.<name>.status` | the plugin's `status()`, when it changes |
 | `plugin.<name>.settings` | its new settings after a change |
+| `plugin.<name>.install` | an install started or finished (the job, with its log) |
 | `plugin.motion.pose` | pose ~5 Hz: state, alarm, position, velocity, homed, switches |
 | `plugin.motion.job` / `.routine` / `.event` | motion jobs, routine runs, controller events |
 | `plugin.atmino.data`, `plugin.nutrino.data` | each sensor message: `{"values", "time", "topic"}` |

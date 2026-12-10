@@ -16,6 +16,7 @@
 
   // ------------------------------------------------------------------ plugins
   const openForms = new Set();
+  const openLogs = new Set();          // plugins whose install output was followed on this page
 
   async function drawPlugins() {
     const el = document.getElementById("tab-plugins");
@@ -64,8 +65,11 @@
       body.append(h("div", { class: "req" }, h("strong", {}, "Needs: "),
         h("ul", { style: { margin: "4px 0 0", paddingLeft: "18px" } }, info.requirements.map((r) => h("li", {},
           h("span", { class: r.ok ? "ok" : r.required ? "missing" : "optional" }, r.ok ? "✓ " : r.required ? "✗ " : "○ "), r.name, r.description ? `, ${r.description}` : "",
-          r.required ? "" : " (optional)", !r.ok && r.hint ? h("div", { class: "muted" }, "Install with: ", h("code", {}, r.hint)) : null)))));
+          h("span", { class: "faint" }, ` (${r.detail}${r.required ? "" : ", optional"})`),
+          !r.ok && r.hint && !(info.install && info.install.available) ? h("div", { class: "muted" }, "Install with: ", h("code", {}, r.hint)) : null)))));
     }
+
+    if (info.install && info.install.available) body.append(installSection(info));
 
     const hasSettings = Object.keys(info.settings_spec || {}).length || Object.keys(info.secrets_spec || {}).length;
     if (hasSettings) {
@@ -84,6 +88,113 @@
     }
     if (info.docs) body.append(h("p", {}, h("a", { href: info.docs, target: "_blank", rel: "noopener" }, "Documentation")));
     return card;
+  }
+
+  // ------------------------------------------------------------------ install scripts
+  /* Buttons for the plugin's install actions, the output of the last run, and live output while
+     a run is going (polled every second). */
+  function installSection(info) {
+    const inst = info.install;
+    const name = info.name;
+    const box = h("div", { class: "stack install" });
+    const out = h("pre", { class: "install-log", hidden: true, "aria-live": "polite" });
+    const line = h("p", { class: "muted", style: { margin: 0, fontSize: "13px" } });
+    const buttons = h("div", { class: "row" });
+    let poll = null, after = 0;
+
+    const drawLine = (job) => {
+      line.innerHTML = "";
+      if (!job) return;
+      const when = job.finished ? fmt.dateTime(job.finished) : fmt.dateTime(job.started);
+      if (job.state === "running") line.append(h("span", { class: "state waiting" }, "running"), ` ${job.action}, started ${when}`);
+      else line.append(...[h("span", { class: `state ${job.state === "succeeded" ? "ok" : "failed"}` }, job.state),
+        ` ${job.action}, ${when}${job.exit_code !== null && job.exit_code !== 0 ? `, exit code ${job.exit_code}` : ""}`,
+        out.hidden ? h("button", { class: "btn small", type: "button", style: { marginLeft: "8px" },
+          onclick: (ev) => { out.hidden = false; openLogs.add(name); ev.target.remove(); out.scrollTop = out.scrollHeight; } }, "Show output") : null]
+        .filter(Boolean));
+    };
+    const append = (lines) => {
+      if (!lines.length) return;
+      const stick = out.scrollTop + out.clientHeight >= out.scrollHeight - 20;
+      out.textContent += (out.textContent ? "\n" : "") + lines.join("\n");
+      if (stick) out.scrollTop = out.scrollHeight;
+    };
+    const follow = () => {
+      clearInterval(poll);
+      openLogs.add(name);
+      out.hidden = false;
+      poll = setInterval(async () => {
+        if (!document.body.contains(box)) { clearInterval(poll); return; }
+        let st;
+        try { st = await hortis.get(`/api/plugins/${name}/install?after=${after}`); } catch (e) { return; }
+        const job = st.job;
+        if (!job) return;
+        append(job.log);
+        after = job.line_count;
+        drawLine(job);
+        if (job.state !== "running") {
+          clearInterval(poll);
+          hortis.toast(`${info.title}: ${job.action} ${job.state}`, job.state === "succeeded" ? "" : "error");
+          setTimeout(drawPlugins, 600);           // requirements, restart note, buttons
+        }
+      }, 1000);
+    };
+
+    const cap = inst.capability || {};
+    const busyOther = inst.busy && inst.busy !== name;
+    for (const a of inst.actions) {
+      const blockedUninstall = a.uninstall && info.enabled;
+      const b = h("button", {
+        class: "btn small" + (a.uninstall ? " danger" : ""), type: "button",
+        disabled: !cap.allowed || busyOther || inst.busy === name || blockedUninstall || null,
+        title: blockedUninstall ? "Disable the plugin first" : busyOther ? `Waiting for the ${inst.busy} install to finish` : a.command,
+      }, a.label);
+      b.addEventListener("click", () => {
+        if (!confirm(`${a.label}: ${info.title}\n\nThis runs:\n  ${a.command}\n\nOutput appears below. Continue?`)) return;
+        hortis.action(b, async () => {
+          out.textContent = "";
+          after = 0;
+          await hortis.post(`/api/plugins/${name}/install`, { action: a.label });
+          buttons.querySelectorAll("button").forEach((x) => { x.disabled = true; });
+          follow();
+        });
+      });
+      buttons.append(b);
+    }
+    box.append(h("div", { class: "row" }, h("strong", {}, "Dependencies:"), buttons));
+    if (!cap.allowed) {
+      box.append(h("div", { class: "notes" }, `These buttons are off: ${cap.reason}. Run on the Pi instead: `,
+        h("code", {}, inst.actions.length ? inst.actions[0].command : "")));
+    } else if (inst.needs_root) {
+      box.append(h("p", { class: "faint", style: { margin: 0, fontSize: "13px" } }, "This script runs as root (sudo)."));
+    }
+    if (inst.restart_needed) {
+      box.append(h("div", { class: "notes" }, "Updated code is used after HORTIS restarts. ",
+        inst.restart_possible ? hortis.button("Restart HORTIS", "small", restartServer)
+          : "Stop the server and start it again."));
+    }
+    box.append(line, out);
+    const job = inst.job;
+    if (job) {
+      out.textContent = (job.log || []).join("\n");
+      after = job.line_count;
+      if (openLogs.has(name)) { out.hidden = false; requestAnimationFrame(() => { out.scrollTop = out.scrollHeight; }); }
+      drawLine(job);
+      if (job.state === "running") follow();
+    }
+    return box;
+  }
+
+  async function restartServer() {
+    if (!confirm("Restart HORTIS? Plugins stop for a few seconds (the motors are stopped first).")) return;
+    await hortis.post("/api/system/restart");
+    hortis.toast("Restarting…");
+    const t0 = Date.now();
+    await new Promise((r) => setTimeout(r, 3000));
+    while (Date.now() - t0 < 60000) {
+      try { await hortis.get("/api/state"); location.reload(); return; } catch (e) { await new Promise((r) => setTimeout(r, 1500)); }
+    }
+    hortis.toast("HORTIS hasn't come back after a minute: check journalctl -u hortis", "error");
   }
 
   // ------------------------------------------------------------------ system
@@ -107,6 +218,7 @@
             h("dt", {}, "Config"), h("dd", {}, h("code", {}, sys.config_dir)),
             h("dt", {}, "Data"), h("dd", {}, h("code", {}, sys.data_dir))),
           h("div", { class: "row", style: { marginTop: "12px" } },
+            sys.can_restart ? hortis.button("Restart HORTIS", "", restartServer) : null,
             hortis.button("Reboot", "danger", async () => {
               if (!confirm("Reboot this computer? Every plugin stops until it's back (about a minute).")) return;
               await hortis.post("/api/system/reboot");

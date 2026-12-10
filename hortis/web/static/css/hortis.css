@@ -269,4 +269,6 @@ dialog::backdrop { background: rgba(10, 25, 20, 0.45); }
 .kv dd { margin: 0; }
 .plugin-list .panel + .panel { margin-top: 12px; }
 .req { font-size: 14px; }
+.install-log { margin: 0; max-height: 280px; overflow: auto; background: var(--ink); color: var(--ground);
+  border-radius: var(--radius-s); padding: 10px 12px; font-size: 12px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
 .req .ok { color: var(--on); } .req .missing { color: var(--alarm); } .req .optional { color: var(--warn); }

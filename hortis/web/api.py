@@ -115,6 +115,21 @@ def plugin_update(name):
     return platform().plugins.update(name, b.get("settings"), b.get("secrets"))
 
 
+@bp.route("/api/plugins/<name>/install", methods=["GET", "POST"])
+def plugin_install(name):
+    """POST {"action": "Install / update"}: run the plugin's install script (202 with the job).
+    GET ?after=N: the install state and the log lines after line N (poll while it runs)."""
+    pm = platform().plugins
+    rec = pm._record(name)
+    if request.method == "POST":
+        job = pm.install(name, body().get("action", ""))
+        return {"job": job.as_dict()}, 202
+    info = pm.install_info(rec)
+    job = pm.installer.last.get(name)
+    info["job"] = job.as_dict(after=int(request.args.get("after", 0) or 0)) if job else None
+    return info
+
+
 @bp.route("/api/plugins/<name>/<action>", methods=["POST"])
 def plugin_action(name, action):
     pm = platform().plugins
@@ -367,8 +382,10 @@ def export_images():
 @bp.route("/api/system")
 def system_get():
     p = platform()
+    from ..core.installer import under_systemd
     return p.system.public() | {"info": sysmod.host_info(p.data_dir), "version": p.version,
-                                "config_dir": str(p.config_dir), "data_dir": str(p.data_dir)}
+                                "config_dir": str(p.config_dir), "data_dir": str(p.data_dir),
+                                "can_restart": under_systemd()}
 
 
 @bp.route("/api/system", methods=["POST"])
@@ -410,6 +427,20 @@ def reboot():
     except Exception as e:
         return {"error": str(e)}, 409
     return {"ok": True}, 202
+
+
+@bp.route("/api/system/restart", methods=["POST"])
+def restart_server():
+    """Restart HORTIS (to load plugin code updated by an install). Under systemd this is a clean
+    exit; Restart=always starts it again a few seconds later."""
+    import os
+    import signal
+    import threading
+    from ..core.installer import under_systemd
+    if not under_systemd():
+        return {"error": "HORTIS isn't running as a service here: stop it and start it again yourself"}, 409
+    threading.Timer(0.5, lambda: os.kill(os.getpid(), signal.SIGTERM)).start()
+    return {"ok": True, "message": "restarting: the page reconnects in a few seconds"}, 202
 
 
 @bp.route("/api/mqtt")

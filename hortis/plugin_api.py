@@ -73,6 +73,19 @@ class PluginDefinition:
                   back to the browser (it only learns whether each one is set)
     requirements  [Requirement]: Python packages or programs the plugin needs. A plugin can't be
                   enabled while a required one is missing; the page says what to install.
+    install_script  path (relative to the plugin's folder) of a bash script that installs the
+                  requirements. Settings → Plugins shows a button per install action and runs it
+                  in the background with its output on the page. Write it so it can run again
+                  (an update is another run), never asks questions, and exits non-zero on failure.
+                  scripts/plugin_lib.sh has helpers (pip_install, apt_install...). See
+                  docs/PLUGINS.md → Install scripts.
+    install_actions {button label: [script arguments]}. Default:
+                  {"Install / update": [], "Uninstall": ["--uninstall"]}. An action whose
+                  arguments include --uninstall is refused while the plugin is enabled.
+    install_needs_root  False (default): the script runs as the server's user, which is all a
+                  pip install into HORTIS's venv needs. True: it runs with sudo -n (for apt,
+                  services...); this needs passwordless sudo, otherwise the page shows the
+                  command to run by hand.
     panel         path (relative to the plugin's folder) of a JavaScript file that draws the
                   plugin's live view in its dashboard panel (and on its page, see `page`)
     page          True: the plugin also gets its own page in the navigation bar
@@ -100,6 +113,9 @@ class PluginDefinition:
     default_enabled: bool = False
     docs: str = ""
     validate: Optional[Callable[[Dict[str, Any]], Dict[str, str]]] = None
+    install_script: Optional[str] = None
+    install_actions: Optional[Dict[str, List[str]]] = None
+    install_needs_root: bool = False
 
 
 # =========================================================================== plugin base
@@ -251,9 +267,36 @@ class PythonPackage(Requirement):
         self.hint = hint or f"pip install {self.pip}"
 
     def check(self, settings: dict) -> Check:
-        found = importlib.util.find_spec(self.name) is not None
-        return Check(found, "installed" if found else "not installed", "" if found else self.hint,
-                     self.required)
+        found = installed(self.name)
+        version = _dist_version(self.pip) if found else None
+        detail = (f"installed {version}" if version else "installed") if found else "not installed"
+        return Check(found, detail, "" if found else self.hint, self.required)
+
+
+def installed(module: str) -> bool:
+    """Is the module importable *now*? Unlike importlib.util.find_spec alone, this notices a
+    package uninstalled while the server runs (its module stays in sys.modules)."""
+    import sys
+    importlib.invalidate_caches()
+    loaded = sys.modules.get(module.split(".")[0])
+    if loaded is not None:
+        origin = getattr(loaded, "__file__", None)
+        if origin and not __import__("os").path.exists(origin):
+            return False
+        if origin:
+            return True
+    try:
+        return importlib.util.find_spec(module) is not None
+    except (ImportError, ValueError):
+        return False
+
+
+def _dist_version(dist: str) -> Optional[str]:
+    from importlib import metadata
+    try:
+        return metadata.version(dist)
+    except Exception:
+        return None
 
 
 class Binary(Requirement):

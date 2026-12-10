@@ -35,7 +35,8 @@ for what changed and how to bring your settings across.
 - **Experiments**: everything recorded is tagged with the active experiment. Export the
   database, a CSV of readings, or a zip of an experiment's images from the Data page.
 - **Plugins** for anything else, with settings forms generated from a declaration, live
-  updates over Socket.IO, and their own dashboard panel. See [docs/PLUGINS.md](docs/PLUGINS.md).
+  updates over Socket.IO, their own dashboard panel, and **Install / update / Uninstall**
+  buttons for their dependencies. See [docs/PLUGINS.md](docs/PLUGINS.md).
 
 ## Quick start
 
@@ -56,6 +57,7 @@ For development on any computer:
 python3 -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
 pip install -e ~/repo/pico_firmware/kiichigoFirmware/host/python     # for the motion platform
+pip install python-kasa                                              # for the Kasa plugs
 python -m hortis --port 5000         # http://localhost:5000
 ```
 
@@ -95,12 +97,14 @@ hortis_interface/
 │   │   ├── mqtt.py              the shared broker connection
 │   │   ├── events.py            live updates (Socket.IO bridge)
 │   │   ├── system.py            system settings, Wi-Fi, reboot, serial ports
+│   │   ├── installer.py         runs plugin install scripts from the Settings page
 │   │   └── logbuffer.py         recent log lines for the Settings page
 │   ├── web/                   Flask app: pages, JSON API, templates, CSS, JS
 │   └── plugins/               built-in plugins (kasa, atmino, nutrino, motion, camera, ...)
 ├── custom_plugins/            your own plugins (git-ignored)
 ├── scripts/
 │   ├── install.sh             install / update on the Pi, as a service
+│   ├── plugin_lib.sh          helpers for plugin install scripts
 │   └── migrate_chip_config.py import chip_interface settings
 ├── tests/                     pytest suite (includes a fake kiichigo controller)
 ├── docs/                      ARCHITECTURE, PLUGINS, API, INSTALL, MIGRATION

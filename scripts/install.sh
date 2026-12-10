@@ -14,8 +14,8 @@
 #                                                  script wrote); keeps the code, venv, config and data
 #
 # The motion platform's Python library (kiichigo) lives in the kiichigoFirmware repository, next to
-# the firmware it talks to. By default the script clones that repository into vendor/kiichigoFirmware
-# (git-ignored), pulls it on later runs, and installs host/python from it:
+# the firmware it talks to. hortis/plugins/motion/install.sh clones that repository into
+# vendor/kiichigoFirmware (git-ignored), pulls it on later runs, and installs host/python from it:
 #   --kiichigo-ref TAG|BRANCH|COMMIT   check out this version (default: the repository's default branch)
 #   --kiichigo-repo URL                clone from another URL (default: https://github.com/mohas95/kiichigoFirmware.git)
 #   --kiichigo-src PATH                use a checkout you already have instead (it is not pulled)
@@ -26,8 +26,10 @@
 # What it does:
 #   1. apt: python3-venv, git, curl (and mosquitto with --with-broker)
 #   2. venv/ in this folder (created as the service user) + pip install -r requirements.txt
-#   3. kiichigo: clone or update the kiichigoFirmware repository, pip install its host/python package
-#   4. serial port access for the motion controller (the 'dialout' group)
+#   3. serial port access for the motion controller (the 'dialout' group)
+#   4. plugin dependencies, with each plugin's install script (the one its Install / update button
+#      in Settings > Plugins runs): python-kasa (kasa); kiichigo (motion), cloned from the
+#      kiichigoFirmware repository; the cloud libraries (cloud_sync) with --with-cloud
 #   5. /etc/systemd/system/hortis.service for this folder, user and port (keeps Environment= lines
 #      you added to an existing one), enabled and (re)started; disables an old chip_interface service
 #   6. checks: the packages import, passwordless sudo (Wi-Fi and reboot from the web page need it),
@@ -52,9 +54,6 @@ die()  { printf '\033[31mError: %s\033[0m\n' "$*" >&2; exit 1; }
 
 as_user() {     # run a command as the service user, in the repo folder
     if [ "$RUN_USER" = "$(id -un)" ]; then (cd "$REPO" && "$@"); else (cd "$REPO" && sudo -u "$RUN_USER" -H -- "$@"); fi
-}
-git_user() {    # git as the service user, never prompting for a password (fails instead of hanging)
-    as_user env GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND="ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new" git "$@"
 }
 
 # ------------------------------------------------------------------ options
@@ -134,70 +133,35 @@ else
 fi
 as_user venv/bin/pip install --upgrade pip
 as_user venv/bin/pip install --upgrade -r requirements.txt
-if [ "$CLOUD" = 1 ]; then
-    as_user venv/bin/pip install --upgrade "influxdb3-python>=0.10" "boto3>=1.34"
-fi
-check="$(as_user venv/bin/python -c 'import flask, flask_socketio, paho.mqtt, kasa, serial, requests' 2>&1)" \
+check="$(as_user venv/bin/python -c 'import flask, flask_socketio, paho.mqtt, serial, requests' 2>&1)" \
     || die "the Python packages don't import:"$'\n'"$check"
 echo "OK: the core packages import"
 
-# ------------------------------------------------------------------ 3. kiichigo (motion platform)
-if [ "$KIICHIGO" = 1 ]; then
-    say "kiichigo motion library"
-    if [ -n "$KIICHIGO_SRC" ]; then
-        SRC="$(cd "$KIICHIGO_SRC" 2>/dev/null && pwd)" || die "--kiichigo-src: no folder '$KIICHIGO_SRC'"
-        echo "using your checkout $SRC (not pulled: update it yourself)"
-    else
-        SRC="$REPO/vendor/kiichigoFirmware"
-        if [ -d "$SRC/.git" ]; then
-            echo "updating $SRC"
-            git_user -C "$SRC" remote set-url origin "$KIICHIGO_REPO"
-            git_user -C "$SRC" fetch --tags --prune origin \
-                || die "can't fetch $KIICHIGO_REPO. Check the network, or pass --kiichigo-src with a local checkout"
-        else
-            echo "cloning $KIICHIGO_REPO into vendor/kiichigoFirmware"
-            as_user mkdir -p vendor
-            git_user clone "$KIICHIGO_REPO" "$SRC" || die "can't clone $KIICHIGO_REPO.
-  If the repository is private, add an SSH deploy key for $RUN_USER and pass
-  --kiichigo-repo git@github.com:mohas95/kiichigoFirmware.git, or pass --kiichigo-src with a checkout you copied here."
-        fi
-        if [ -n "$KIICHIGO_REF" ]; then
-            # a tag or commit gives a detached HEAD; a branch tracks origin
-            if git_user -C "$SRC" show-ref --verify --quiet "refs/remotes/origin/$KIICHIGO_REF"; then
-                git_user -C "$SRC" checkout -B "$KIICHIGO_REF" "origin/$KIICHIGO_REF"
-            else
-                git_user -C "$SRC" checkout --detach "$KIICHIGO_REF" || die "no tag, branch or commit '$KIICHIGO_REF' in $KIICHIGO_REPO"
-            fi
-        else
-            branch="$(git_user -C "$SRC" symbolic-ref --short -q HEAD || true)"
-            if [ -n "$branch" ]; then
-                git_user -C "$SRC" merge --ff-only "origin/$branch" \
-                    || warn "vendor/kiichigoFirmware has local changes or diverged; left as it is"
-            else
-                echo "on a fixed version (detached HEAD): pass --kiichigo-ref to change it"
-            fi
-        fi
-    fi
-    [ -f "$SRC/host/python/pyproject.toml" ] || die "$SRC has no host/python/pyproject.toml.
-  Either it isn't the kiichigoFirmware repository, or this version predates the Python host library
-  (e.g. v1.0.0): pass a newer --kiichigo-ref, such as main."
-    # --force-reinstall: the package version rarely changes, the code does
-    as_user venv/bin/pip install --upgrade --force-reinstall --no-deps "$SRC/host/python"
-    desc="$(git_user -C "$SRC" describe --tags --always 2>/dev/null || echo 'unknown version')"
-    pv="$(as_user venv/bin/python -c 'from kiichigo import protocol; print(protocol.PROTOCOL_VERSION)' 2>&1)" \
-        || die "kiichigo doesn't import:"$'\n'"$pv"
-    echo "kiichigo installed from $desc (protocol version $pv). Flash the firmware from the same version."
-else
-    say "kiichigo: skipped (--no-kiichigo): the motion plugin can't be enabled until it's installed"
-fi
-
-# ------------------------------------------------------------------ 4. serial port access
+# ------------------------------------------------------------------ 3. serial port access
 say "Serial port access"
 if id -nG "$RUN_USER" | tr ' ' '\n' | grep -qx dialout; then
     echo "$RUN_USER is in the 'dialout' group (USB serial: the motion controller)"
 else
     usermod -aG dialout "$RUN_USER"
     echo "added $RUN_USER to the 'dialout' group (USB serial: the motion controller)"
+fi
+
+# ------------------------------------------------------------------ 4. plugin dependencies
+# Each plugin's own install script (the same one its Install / update button runs). They do pip
+# and git as $RUN_USER, never as root.
+export HORTIS_DIR="$REPO" HORTIS_VENV="$REPO/venv" HORTIS_USER="$RUN_USER"
+say "Plugin dependencies"
+bash "$REPO/hortis/plugins/kasa/install.sh"
+if [ "$KIICHIGO" = 1 ]; then
+    kargs=(--repo "$KIICHIGO_REPO")
+    [ -z "$KIICHIGO_REF" ] || kargs+=(--ref "$KIICHIGO_REF")
+    [ -z "$KIICHIGO_SRC" ] || kargs+=(--src "$KIICHIGO_SRC")
+    bash "$REPO/hortis/plugins/motion/install.sh" "${kargs[@]}"
+else
+    echo "kiichigo skipped (--no-kiichigo): install it later with the Motion platform's Install / update button"
+fi
+if [ "$CLOUD" = 1 ]; then
+    bash "$REPO/hortis/plugins/cloud_sync/install.sh"
 fi
 
 # ------------------------------------------------------------------ MQTT broker (optional)

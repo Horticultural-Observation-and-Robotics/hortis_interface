@@ -10,7 +10,8 @@ automatically when it stops.
 [The context](#the-context-selfctx) · [Settings](#settings) · [Switches](#switches) ·
 [Capture providers](#capture-providers) · [MQTT sensor nodes](#mqtt-sensor-nodes) ·
 [Endpoints](#endpoints) · [Panels and pages](#panels-and-pages) ·
-[Requirements](#requirements) · [Sharing with pip](#sharing-with-pip) · [Rules](#rules)
+[Requirements](#requirements) · [Install scripts](#install-scripts) ·
+[Sharing with pip](#sharing-with-pip) · [Rules](#rules)
 
 The authoritative reference is the docstrings in [`hortis/plugin_api.py`](../hortis/plugin_api.py).
 The built-in plugins in `hortis/plugins/` are worked examples (see the table in
@@ -131,6 +132,7 @@ Python doesn't re-import modules.
 | `secrets` | same format; stored mode 600, never sent to the browser |
 | `validate` | `validate(values) -> {setting: message}` for checks across settings |
 | `requirements` | `[Requirement]`, see [Requirements](#requirements) |
+| `install_script`, `install_actions`, `install_needs_root` | buttons that install the requirements, see [Install scripts](#install-scripts) |
 | `panel` | JavaScript file (relative to the plugin folder) drawing the panel |
 | `page` | `True`: also a full page in the navigation bar (`/p/<name>`) |
 | `default_enabled` | enable it the first time it's found |
@@ -286,17 +288,98 @@ requirements=[
 
 A missing required one blocks enabling (409, shown with the install hint); an optional one is
 shown as a heads-up. Write your own by subclassing `Requirement` with `check(settings) -> Check`.
+The list is re-checked every time the page asks, so it updates as soon as something is installed
+(or uninstalled: a package removed while HORTIS runs is noticed even though Python still has it
+in memory).
+
+## Install scripts
+
+Give the plugin a script that installs its requirements, and Settings → Plugins shows a button
+per action on its card. Pressing one runs the script in the background; the output appears live
+under the buttons, and the requirements are checked again when it ends.
+
+```python
+PLUGIN = PluginDefinition(
+    ...,
+    requirements=[PythonPackage("serial", pip="pyserial")],
+    install_script="install.sh",
+    # default actions: {"Install / update": [], "Uninstall": ["--uninstall"]}
+    install_actions={"Install / update": [], "Only the driver": ["--driver-only"], "Uninstall": ["--uninstall"]},
+    install_needs_root=False,          # default
+)
+```
+
+`custom_plugins/relay_board/install.sh`:
+
+```bash
+#!/usr/bin/env bash
+# Installs / updates / removes pyserial for the relay board plugin.
+set -euo pipefail
+. "$(dirname "${BASH_SOURCE[0]}")/../../scripts/plugin_lib.sh"      # built-in plugins: ../../../scripts
+hortis_init "$@"                       # sets HORTIS_DIR, HORTIS_VENV, HORTIS_USER, UNINSTALL, ARGS
+
+if [ "$UNINSTALL" = 1 ]; then
+    pip_uninstall pyserial
+    exit 0
+fi
+pip_install "pyserial>=3.5"
+check_import serial
+echo "Done: pyserial $(pip_version pyserial)"
+```
+
+**Who runs it.** By default the script runs as the server's own user, which is all a
+`pip install` into HORTIS's venv needs; no sudo is involved, so the buttons work on any Pi. If
+the plugin needs system packages or services, set `install_needs_root=True`: the script then runs
+with `sudo -n`, which needs [passwordless sudo](INSTALL.md#passwordless-sudo) (otherwise the
+card says so and shows the command to run by hand). Either way, the helpers run pip and git as
+the server's user, so the venv never gets files owned by root.
+
+**Helpers** in [`scripts/plugin_lib.sh`](../scripts/plugin_lib.sh):
+
+| | |
+|---|---|
+| `hortis_init "$@"` | finds the venv and user, parses `--uninstall` (→ `UNINSTALL=1`); other arguments are in `ARGS` |
+| `pip_install ARGS...` | `pip install --upgrade` into HORTIS's venv, as its user |
+| `pip_uninstall PKG...` | `pip uninstall -y`, skipping packages that aren't installed |
+| `pip_version DIST` | the installed version (empty if none) |
+| `check_import MODULE` | fail with the error if it doesn't import |
+| `as_hortis_user CMD...` | any command as the server's user (git clone, ...) |
+| `apt_install PKG...` | `apt-get install -y` (needs `install_needs_root=True`) |
+| `say`, `warn`, `die` | output |
+
+**Write scripts that**
+
+- can run again: an update is just another run (use `pip install --upgrade`, pull rather than
+  re-clone, never overwrite the user's config files);
+- never ask questions (no prompts: `apt-get -y`, `GIT_TERMINAL_PROMPT=0` is set for you);
+- print what they do (people read the output) and exit non-zero on failure (`set -euo pipefail`);
+- treat `--uninstall` as "remove what this script installed", and keep the user's data.
+
+**Rules** (same as campi's): only a script inside the plugin's own folder runs, only with the
+arguments of its actions; one install at a time; 30-minute limit; the output of the last run is
+kept until the next one. An action with `--uninstall` is refused while the plugin is enabled.
+`HORTIS_WEB_INSTALL=0` in the service's environment turns the buttons off.
+
+**After an update** of code HORTIS has already imported (the plugin was running), Python keeps
+the old version in memory: the card shows **Restart HORTIS** (when it runs as a service), which
+stops the plugins cleanly and lets systemd start the server again.
+
+Every script can also be run by hand from the HORTIS folder, e.g.
+`bash hortis/plugins/motion/install.sh --ref v1.1.0` (built-in plugins accept extra options there;
+see the comment at the top of each script).
 
 ## Sharing with pip
 
-Publish a package with an entry point in the group `hortis.plugins`:
+Publish a package with an entry point in the group `hortis.plugins` (include `install.sh` in its
+package data if it has one; it then needs `HORTIS_DIR` set when run by hand, to find
+`scripts/plugin_lib.sh`):
 
 ```toml
 [project.entry-points."hortis.plugins"]
 relay_board = "hortis_relay_board:PLUGIN"
 
 [tool.setuptools.package-data]
-hortis_relay_board = ["panel.js"]
+hortis_relay_board = ["panel.js", "install.sh"]
 ```
 
 Install it into HORTIS's venv (`venv/bin/pip install ...`), restart, and enable it.

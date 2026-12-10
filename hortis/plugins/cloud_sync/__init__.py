@@ -268,6 +268,9 @@ PLUGIN = PluginDefinition(
                               "description": "empty: use the computer's AWS configuration"},
         "aws_secret_access_key": {"type": "string", "default": "", "group": "Amazon S3"},
     },
+    install_script="install.sh",
+    install_actions={"Install / update": [], "InfluxDB only": ["--influxdb-only"], "S3 only": ["--s3-only"],
+                     "Uninstall": ["--uninstall"]},
     requirements=[
         PythonPackage("influxdb_client_3", pip="influxdb3-python", required=False,
                       description="for InfluxDB (only if enabled)"),

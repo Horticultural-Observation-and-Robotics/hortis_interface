@@ -3,7 +3,8 @@
 HORTIS runs on any Linux computer with Python 3.9 or newer. These steps assume a Raspberry Pi
 with Raspberry Pi OS (Bookworm or later) and the repositories in `~/repo`.
 
-**Contents:** [Quick install](#quick-install-recommended) · [The kiichigo library](#the-kiichigo-library) ·
+**Contents:** [Quick install](#quick-install-recommended) · [Plugin dependencies](#plugin-dependencies) ·
+[The kiichigo library](#the-kiichigo-library) ·
 [Manual install](#manual-install) · [Passwordless sudo](#passwordless-sudo) ·
 [Where files go](#where-files-go) · [Connecting the hardware](#connecting-the-hardware) ·
 [Updating](#updating) · [Troubleshooting](#troubleshooting)
@@ -24,8 +25,9 @@ sudo bash scripts/install.sh                     # add --with-broker for an MQTT
 1. **System packages** (apt): Python, venv, git, curl; Mosquitto with `--with-broker`.
 2. **Python environment**: `venv/` in this folder, created as your user, with
    `requirements.txt` (and the InfluxDB / S3 packages with `--with-cloud`).
-3. **kiichigo**, the motion platform's library: see [below](#the-kiichigo-library).
-4. **Serial access**: adds the user to the `dialout` group (the motion controller's USB port).
+3. **Serial access**: adds the user to the `dialout` group (the motion controller's USB port).
+4. **Plugin dependencies**: each plugin's install script, see [below](#plugin-dependencies):
+   python-kasa, and kiichigo (the motion platform's library) cloned from its repository.
 5. **MQTT broker** (`--with-broker` only): Mosquitto listening on port 1883 for the sensor nodes
    (`/etc/mosquitto/conf.d/hortis.conf`).
 6. **Service**: writes `/etc/systemd/system/hortis.service` for this folder, user and port,
@@ -52,17 +54,38 @@ sudo systemctl restart hortis                  # restart
 git pull && sudo bash scripts/install.sh       # update
 ```
 
+## Plugin dependencies
+
+Each plugin that needs extra software has an install script, and its card in
+**Settings → Plugins** has **Install / update** and **Uninstall** buttons that run it, with the
+output shown live. `scripts/install.sh` runs the ones for the built-in plugins you're likely to
+use, so after it everything is in place:
+
+| Plugin | Installs | Script |
+|---|---|---|
+| kasa | python-kasa | `hortis/plugins/kasa/install.sh` |
+| motion | kiichigo, from the kiichigoFirmware repository (below) | `hortis/plugins/motion/install.sh` |
+| cloud_sync | influxdb3-python, boto3 (only with `--with-cloud`) | `hortis/plugins/cloud_sync/install.sh` |
+
+The built-in scripts only install Python packages, so they run as HORTIS's own user and need no
+sudo. Press **Install / update** again whenever you want the latest version (e.g. python-kasa
+after a plug firmware update, kiichigo after flashing new firmware). If the plugin was running,
+the card then offers **Restart HORTIS** to load the new code. Uninstall is only possible while
+the plugin is disabled. Every script also runs by hand from the HORTIS folder, e.g.
+`bash hortis/plugins/kasa/install.sh --uninstall`.
+
 ## The kiichigo library
 
 The motion plugin talks to the gantry through `kiichigo`, the Python host library that lives in
 the **kiichigoFirmware** repository (`host/python`), next to the firmware it talks to. It isn't
-on PyPI, so the install script fetches the repository:
+on PyPI, so the motion plugin's install script (run by `scripts/install.sh`, or the Motion
+platform card's **Install / update** button) fetches the repository:
 
 - **First run:** clones `https://github.com/mohas95/kiichigoFirmware.git` into
   `vendor/kiichigoFirmware` (git-ignored) and installs `vendor/kiichigoFirmware/host/python` into
   the venv.
 - **Later runs:** fetch and fast-forward that checkout, then reinstall the package, so
-  `sudo bash scripts/install.sh` also updates kiichigo.
+  `sudo bash scripts/install.sh`, or the button, also updates kiichigo.
 - It prints the version it installed (`git describe`, e.g. `v1.0.0-3-gad46bac`) and the
   protocol version. **Flash the firmware from the same version**: `kiichigo.Controller` refuses
   a controller whose protocol version differs, and the motion panel then shows that error.
@@ -72,10 +95,13 @@ on PyPI, so the install script fetches the repository:
 | `--kiichigo-ref REF` | pin a tag, branch or commit (e.g. the one you flashed). A tag or commit stays fixed on later runs until you pass another `--kiichigo-ref`; a branch is followed. Versions before the Python library existed (e.g. `v1.0.0`) are refused with a message. |
 | `--kiichigo-repo URL` | clone from a fork or mirror. For a private repository use the SSH URL (`git@github.com:...`) and give the user a deploy key; git never prompts, it fails with a message instead. |
 | `--kiichigo-src PATH` | use a checkout you already have, e.g. `~/repo/pico_firmware/kiichigoFirmware`. It is installed but not pulled. |
-| `--no-kiichigo` | skip it; the motion plugin can't be enabled until it's installed. |
+| `--no-kiichigo` | skip it; install it later with the Motion platform card's button. |
 
-By hand: `venv/bin/pip install <kiichigoFirmware>/host/python`, or `pip install -e ...` while
-developing the library (changes are then picked up at the next HORTIS restart).
+The same options work on the plugin's script directly, without the `kiichigo-` prefix:
+`bash hortis/plugins/motion/install.sh --ref v1.1.0` (the button always runs it without
+options: it follows the branch, or stays on the version you pinned). By hand without the script:
+`venv/bin/pip install <kiichigoFirmware>/host/python`, or `pip install -e ...` while developing
+the library.
 
 ## Manual install
 
@@ -88,8 +114,9 @@ python3 -m venv venv
 source venv/bin/activate
 pip install --upgrade pip
 pip install -r requirements.txt
-pip install ~/repo/pico_firmware/kiichigoFirmware/host/python     # motion platform
-pip install influxdb3-python boto3                                # optional: cloud sync
+bash hortis/plugins/kasa/install.sh                               # Kasa plugs
+bash hortis/plugins/motion/install.sh                             # motion: clones kiichigoFirmware
+bash hortis/plugins/cloud_sync/install.sh                         # optional: cloud sync
 
 python -m hortis --port 5000          # Ctrl-C to stop
 ```
@@ -202,3 +229,5 @@ that no longer fit are replaced by defaults and a note is shown in Settings → 
 | Motion: "not homed" / `NOT_HOMED` | Home first. Disabling the motors forgets homing (the axes can be pushed by hand). |
 | Camera: "camera server not reachable" | campi's URL, and that campi is running (`systemctl status campi` on the camera Pi). |
 | A plugin shows an error | Settings → Plugins shows it, Settings → Log has the traceback. Fix the setting and press Restart. |
+| A plugin can't be enabled: "... is missing" | Press its **Install / update** button and read the output under it. |
+| Install buttons are greyed out | Another plugin's install is running, the plugin is enabled (Uninstall), or the script needs root without passwordless sudo (the card says which and shows the command). |

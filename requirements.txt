@@ -6,14 +6,10 @@ paho-mqtt>=2.0
 requests>=2.31
 pyserial>=3.5
 
-# Built-in plugins
-python-kasa>=0.10          # kasa: smart plugs
-# kiichigo (motion) is not on PyPI: scripts/install.sh clones kiichigoFirmware into vendor/
-# and installs its host/python package. By hand: pip install <kiichigoFirmware>/host/python
-
-# Optional: cloud_sync
-# influxdb3-python>=0.10
-# boto3>=1.34
+# Plugin dependencies are installed by each plugin's install script: the Install / update
+# button in Settings → Plugins, or hortis/plugins/<name>/install.sh. scripts/install.sh runs
+# the ones for kasa (python-kasa) and motion (kiichigo, from the kiichigoFirmware repository),
+# and cloud_sync's with --with-cloud.
 
 # Development
 # pytest>=8

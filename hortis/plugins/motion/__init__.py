@@ -48,8 +48,7 @@ from flask import request
 from hortis.plugin_api import Plugin, PluginDefinition, PythonPackage, schedule as sched
 
 AXES = ("x", "y", "z")
-KIICHIGO_HINT = ("sudo bash scripts/install.sh (clones kiichigoFirmware and installs its host/python "
-                 "package), or by hand: venv/bin/pip install <kiichigoFirmware>/host/python")
+KIICHIGO_HINT = "bash hortis/plugins/motion/install.sh (clones kiichigoFirmware, installs host/python)"
 
 
 class Abort(Exception):
@@ -619,6 +618,7 @@ PLUGIN = PluginDefinition(
     panel="panel.js",
     page=True,
     settings=SETTINGS,
+    install_script="install.sh",
     requirements=[PythonPackage("kiichigo", pip="kiichigo", description="kiichigo host library",
                                 hint=KIICHIGO_HINT),
                   PythonPackage("serial", pip="pyserial", description="serial port access")],
