@@ -3,12 +3,83 @@
 HORTIS runs on any Linux computer with Python 3.9 or newer. These steps assume a Raspberry Pi
 with Raspberry Pi OS (Bookworm or later) and the repositories in `~/repo`.
 
-**Contents:** [Install](#install) · [Run as a service](#run-as-a-service) ·
-[Passwordless sudo](#passwordless-sudo) · [Where files go](#where-files-go) ·
-[Connecting the hardware](#connecting-the-hardware) · [Updating](#updating) ·
-[Troubleshooting](#troubleshooting)
+**Contents:** [Quick install](#quick-install-recommended) · [The kiichigo library](#the-kiichigo-library) ·
+[Manual install](#manual-install) · [Passwordless sudo](#passwordless-sudo) ·
+[Where files go](#where-files-go) · [Connecting the hardware](#connecting-the-hardware) ·
+[Updating](#updating) · [Troubleshooting](#troubleshooting)
 
-## Install
+## Quick install (recommended)
+
+On the Pi, as the user that should run HORTIS (not root):
+
+```bash
+cd ~/repo
+git clone <hortis_interface repository URL> hortis_interface      # or copy the folder
+cd hortis_interface
+sudo bash scripts/install.sh                     # add --with-broker for an MQTT broker on this Pi
+```
+
+`scripts/install.sh` does everything, and is safe to run again:
+
+1. **System packages** (apt): Python, venv, git, curl; Mosquitto with `--with-broker`.
+2. **Python environment**: `venv/` in this folder, created as your user, with
+   `requirements.txt` (and the InfluxDB / S3 packages with `--with-cloud`).
+3. **kiichigo**, the motion platform's library: see [below](#the-kiichigo-library).
+4. **Serial access**: adds the user to the `dialout` group (the motion controller's USB port).
+5. **MQTT broker** (`--with-broker` only): Mosquitto listening on port 1883 for the sensor nodes
+   (`/etc/mosquitto/conf.d/hortis.conf`).
+6. **Service**: writes `/etc/systemd/system/hortis.service` for this folder, user and port,
+   enables and (re)starts it. It runs as your user, not root: it gets permission to use port 80
+   (`CAP_NET_BIND_SERVICE`) and the serial port. An old `chip_interface.service` is disabled
+   (both would use port 80 and drive the same plugs). `Environment=` lines you added to an
+   existing `hortis.service` (e.g. `HORTIS_DATA_DIR`) are kept.
+7. **Checks**: the packages import, passwordless sudo (see [below](#passwordless-sudo)), and
+   that HORTIS answers. It ends by printing the address to open.
+
+| Option | |
+|---|---|
+| `--with-broker` | install and configure Mosquitto on this Pi |
+| `--with-cloud` | install the cloud sync packages (InfluxDB, S3) |
+| `--port N` | serve on port N (default 80, or the port of the existing install) |
+| `--user NAME` | run HORTIS as NAME (default: the user who ran sudo) |
+| `--no-service` | install the dependencies only |
+| `--kiichigo-ref REF`, `--kiichigo-repo URL`, `--kiichigo-src PATH`, `--no-kiichigo` | see below |
+| `--uninstall` | remove the service (and the broker settings it wrote); keeps the code, venv, config and data |
+
+```bash
+journalctl -u hortis -f                        # the log (Settings → Log shows the last 1000 lines)
+sudo systemctl restart hortis                  # restart
+git pull && sudo bash scripts/install.sh       # update
+```
+
+## The kiichigo library
+
+The motion plugin talks to the gantry through `kiichigo`, the Python host library that lives in
+the **kiichigoFirmware** repository (`host/python`), next to the firmware it talks to. It isn't
+on PyPI, so the install script fetches the repository:
+
+- **First run:** clones `https://github.com/mohas95/kiichigoFirmware.git` into
+  `vendor/kiichigoFirmware` (git-ignored) and installs `vendor/kiichigoFirmware/host/python` into
+  the venv.
+- **Later runs:** fetch and fast-forward that checkout, then reinstall the package, so
+  `sudo bash scripts/install.sh` also updates kiichigo.
+- It prints the version it installed (`git describe`, e.g. `v1.0.0-3-gad46bac`) and the
+  protocol version. **Flash the firmware from the same version**: `kiichigo.Controller` refuses
+  a controller whose protocol version differs, and the motion panel then shows that error.
+
+| Option | |
+|---|---|
+| `--kiichigo-ref REF` | pin a tag, branch or commit (e.g. the one you flashed). A tag or commit stays fixed on later runs until you pass another `--kiichigo-ref`; a branch is followed. Versions before the Python library existed (e.g. `v1.0.0`) are refused with a message. |
+| `--kiichigo-repo URL` | clone from a fork or mirror. For a private repository use the SSH URL (`git@github.com:...`) and give the user a deploy key; git never prompts, it fails with a message instead. |
+| `--kiichigo-src PATH` | use a checkout you already have, e.g. `~/repo/pico_firmware/kiichigoFirmware`. It is installed but not pulled. |
+| `--no-kiichigo` | skip it; the motion plugin can't be enabled until it's installed. |
+
+By hand: `venv/bin/pip install <kiichigoFirmware>/host/python`, or `pip install -e ...` while
+developing the library (changes are then picked up at the next HORTIS restart).
+
+## Manual install
+
+What the script does, step by step, for other systems or development:
 
 ```bash
 sudo apt install python3-venv git
@@ -17,48 +88,25 @@ python3 -m venv venv
 source venv/bin/activate
 pip install --upgrade pip
 pip install -r requirements.txt
+pip install ~/repo/pico_firmware/kiichigoFirmware/host/python     # motion platform
+pip install influxdb3-python boto3                                # optional: cloud sync
 
-# Motion platform: the kiichigo host library, from the firmware repository
-pip install -e ~/repo/pico_firmware/kiichigoFirmware/host/python
-
-# Optional: cloud sync
-pip install influxdb3-python boto3
+python -m hortis --port 5000          # Ctrl-C to stop
 ```
 
-Try it:
-
-```bash
-python -m hortis                    # Ctrl-C to stop
-```
-
-Open `http://<pi address>:5000`. Options: `--port`, `--host`, `--config-dir`, `--data-dir`,
-`--log-level DEBUG`. The same can be set with environment variables (`HORTIS_PORT`, ...).
-
-## Run as a service
-
-`hortis.service` runs HORTIS at boot on port 80, as the `pi` user (it gets permission for
-port 80 and the serial port without being root, unlike chip_interface's service).
-
-```bash
-# edit User= and the paths first if your user isn't pi or the repo is elsewhere
-sudo cp hortis.service /etc/systemd/system/hortis.service
-sudo systemctl daemon-reload
-sudo systemctl enable --now hortis
-
-systemctl status hortis
-journalctl -u hortis -f            # the log (the Settings → Log tab shows the last 1000 lines)
-sudo systemctl restart hortis      # after updating the code
-```
-
-Stop the old chip_interface service first if it is installed, as both want port 80:
-`sudo systemctl disable --now chip_interface`.
+Options: `--port`, `--host`, `--config-dir`, `--data-dir`, `--log-level DEBUG`, also as
+environment variables (`HORTIS_PORT`, ...). To run it at boot without the script, adapt the
+reference unit `hortis.service` in this folder (user, paths), copy it to
+`/etc/systemd/system/` and `sudo systemctl enable --now hortis`. Stop chip_interface first if it
+is installed: `sudo systemctl disable --now chip_interface`.
 
 ## Passwordless sudo
 
 Scanning and joining Wi-Fi networks and rebooting from the Settings page run
 `sudo -n nmcli ...` and `sudo -n systemctl reboot`. `-n` never asks for a password: if sudo
-would ask, the page shows an error instead. Raspberry Pi OS images before 6.2 allow this for
-`pi` by default. Otherwise allow just these commands:
+would ask, the page shows an error instead (the install script's checks tell you which case you
+are in). Raspberry Pi OS images before 6.2 allow this by default; on 6.2 and later turn it on in
+`sudo raspi-config` (or Control Centre → System), or allow just these commands:
 
 ```bash
 echo 'pi ALL=(root) NOPASSWD: /usr/bin/nmcli, /usr/bin/systemctl reboot' | sudo tee /etc/sudoers.d/hortis
@@ -90,7 +138,8 @@ Back up `config/` (settings) and `data/hortis.db` (records). The Data page's
 
 ### MQTT broker and sensor nodes
 
-The atmino and nutrino nodes publish to an MQTT broker. Run one on the Pi if you don't have one:
+The atmino and nutrino nodes publish to an MQTT broker. To run one on the Pi, use
+`sudo bash scripts/install.sh --with-broker`, which does the same as:
 
 ```bash
 sudo apt install mosquitto mosquitto-clients
@@ -116,8 +165,8 @@ TP-Link account e-mail and password in the plugin's secrets.
 1. Flash the kiichigo firmware and go through its *First power-up checklist* (units,
    directions, homing) with its own examples first.
 2. Plug the controller in by USB. It appears as `/dev/ttyACM0` (check with
-   `ls /dev/ttyACM*`); the user running HORTIS must be in the `dialout` group
-   (`sudo usermod -aG dialout pi`, then log in again; the service file adds it already).
+   `ls /dev/ttyACM*`). The install script puts the user in the `dialout` group, which the
+   serial port needs (by hand: `sudo usermod -aG dialout pi`, then log in again).
 3. Enable **Motion platform**, set the port, and set the workspace limits to your frame.
 4. On the Motion platform page: **Motors on**, **Home**, then jog to check directions.
 
@@ -135,8 +184,7 @@ set its URL, e.g. `http://192.168.1.241:5000`. `streams` picks what each capture
 ```bash
 cd ~/repo/hortis_interface
 git pull
-source venv/bin/activate && pip install -r requirements.txt
-sudo systemctl restart hortis
+sudo bash scripts/install.sh        # updates the packages and kiichigo, restarts the service
 ```
 
 Settings and data are kept. A plugin whose settings changed shape keeps working: stored values

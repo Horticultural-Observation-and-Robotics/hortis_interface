@@ -1,4 +1,6 @@
-# systemd unit for HORTIS. Install (adjust User and paths to your Pi):
+# Reference copy of the systemd unit. You normally don't need it: scripts/install.sh writes
+# /etc/systemd/system/hortis.service for your user, folder and port. To install it by hand instead
+# (adjust User and paths to your Pi):
 #   sudo cp hortis.service /etc/systemd/system/hortis.service
 #   sudo systemctl daemon-reload && sudo systemctl enable --now hortis
 # Logs: journalctl -u hortis -f

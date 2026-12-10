@@ -1,5 +1,14 @@
 # Changes
 
+## Unreleased
+
+- `scripts/install.sh`: one-command install and update on the Pi, modelled on campi's: apt
+  packages, venv, the kiichigo library cloned from kiichigoFirmware (pinnable with
+  `--kiichigo-ref`, or from a local checkout with `--kiichigo-src`), the `dialout` group, the
+  systemd service (keeps your `Environment=` lines, replaces chip_interface's), optional
+  Mosquitto broker (`--with-broker`) and cloud packages (`--with-cloud`), and checks.
+- Tests: a switch test no longer races the switch service's thread pool.
+
 ## 0.1.0 (2026-12-09)
 
 First version of hortis_interface, the successor of chip_interface (see

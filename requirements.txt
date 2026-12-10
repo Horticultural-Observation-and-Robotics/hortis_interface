@@ -8,7 +8,8 @@ pyserial>=3.5
 
 # Built-in plugins
 python-kasa>=0.10          # kasa: smart plugs
-# kiichigo                 # motion: pip install -e ~/repo/pico_firmware/kiichigoFirmware/host/python
+# kiichigo (motion) is not on PyPI: scripts/install.sh clones kiichigoFirmware into vendor/
+# and installs its host/python package. By hand: pip install <kiichigoFirmware>/host/python
 
 # Optional: cloud_sync
 # influxdb3-python>=0.10

@@ -39,14 +39,24 @@ for what changed and how to bring your settings across.
 
 ## Quick start
 
+On the Raspberry Pi (Raspberry Pi OS), from this folder:
+
 ```bash
-cd ~/repo/hortis_interface
-python3 -m venv venv
-source venv/bin/activate
+sudo bash scripts/install.sh                  # add --with-broker to run the MQTT broker on this Pi
+```
+
+This installs everything (including the kiichigo motion library, cloned from the
+kiichigoFirmware repository), sets HORTIS up as a service that starts on boot, and prints the
+address to open. Run it again after a `git pull` to update. Options: `--help`, and
+[docs/INSTALL.md](docs/INSTALL.md).
+
+For development on any computer:
+
+```bash
+python3 -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
 pip install -e ~/repo/pico_firmware/kiichigoFirmware/host/python     # for the motion platform
-
-python -m hortis                     # http://<this computer>:5000
+python -m hortis --port 5000         # http://localhost:5000
 ```
 
 Then, in the browser:
@@ -62,8 +72,8 @@ Then, in the browser:
 Coming from chip_interface? `python scripts/migrate_chip_config.py ~/repo/chip_interface/config`
 previews the import of your plugs, schedules, waypoints and broker; add `--write` to apply it.
 
-Running it as a service on the Pi, passwordless sudo for Wi-Fi and reboot, and putting the
-data on a USB drive: [docs/INSTALL.md](docs/INSTALL.md).
+Passwordless sudo for Wi-Fi and reboot, putting the data on a USB drive, and connecting each
+piece of hardware: [docs/INSTALL.md](docs/INSTALL.md).
 
 ## Layout
 
@@ -89,11 +99,14 @@ hortis_interface/
 │   ├── web/                   Flask app: pages, JSON API, templates, CSS, JS
 │   └── plugins/               built-in plugins (kasa, atmino, nutrino, motion, camera, ...)
 ├── custom_plugins/            your own plugins (git-ignored)
-├── scripts/migrate_chip_config.py
+├── scripts/
+│   ├── install.sh             install / update on the Pi, as a service
+│   └── migrate_chip_config.py import chip_interface settings
 ├── tests/                     pytest suite (includes a fake kiichigo controller)
 ├── docs/                      ARCHITECTURE, PLUGINS, API, INSTALL, MIGRATION
 ├── config/                    created at runtime: settings and secrets (git-ignored)
-└── data/                      created at runtime: hortis.db, images, exports (git-ignored)
+├── data/                      created at runtime: hortis.db, images, exports (git-ignored)
+└── vendor/kiichigoFirmware/   cloned by install.sh for the kiichigo library (git-ignored)
 ```
 
 ## Documentation
@@ -111,7 +124,7 @@ hortis_interface/
 
 ```bash
 pip install pytest
-pytest                      # the motion tests also need the kiichigo package installed
+pytest                      # the motion tests are skipped unless kiichigo is installed
 ```
 
 The suite runs the real plugin manager, switch engine, capture service and web API in

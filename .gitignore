@@ -1,6 +1,8 @@
 # runtime folders (settings, secrets, database, images)
 config/
 data/
+# kiichigoFirmware checkout made by scripts/install.sh
+vendor/
 custom_plugins/*
 !custom_plugins/README.md
 !custom_plugins/.gitignore

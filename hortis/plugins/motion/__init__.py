@@ -48,8 +48,8 @@ from flask import request
 from hortis.plugin_api import Plugin, PluginDefinition, PythonPackage, schedule as sched
 
 AXES = ("x", "y", "z")
-KIICHIGO_HINT = ("pip install -e ~/repo/pico_firmware/kiichigoFirmware/host/python "
-                 "(inside the HORTIS virtual environment)")
+KIICHIGO_HINT = ("sudo bash scripts/install.sh (clones kiichigoFirmware and installs its host/python "
+                 "package), or by hand: venv/bin/pip install <kiichigoFirmware>/host/python")
 
 
 class Abort(Exception):

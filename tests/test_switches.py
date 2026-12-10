@@ -51,9 +51,13 @@ def svc(tmp_path):
 
 
 def settle(svc, n=3):
+    """Run n engine ticks, each time waiting until every switch's I/O has finished."""
+    import time
     for _ in range(n):
         svc.tick()
-        svc._pool.submit(lambda: None).result()      # wait for queued I/O
+        deadline = time.monotonic() + 5
+        while any(e.busy for e in svc._entries.values()) and time.monotonic() < deadline:
+            time.sleep(0.005)
 
 
 def test_manual_mode_only_changes_on_command(svc):
