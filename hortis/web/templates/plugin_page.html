@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block main %}
+<div class="page-head"><h1>{{ title }}</h1><p id="plugin-summary"></p><span class="state" id="plugin-state"></span></div>
+<div id="plugin-notes"></div>
+<div id="plugin-page" data-plugin="{{ plugin }}"></div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const el = document.getElementById("plugin-page");
+  const name = el.dataset.plugin;
+  const stateEl = document.getElementById("plugin-state"), summary = document.getElementById("plugin-summary");
+  const notes = document.getElementById("plugin-notes");
+  const head = (st, info) => {
+    st = st || {};
+    stateEl.textContent = st.state || info.state; stateEl.className = "state " + (st.state || info.state);
+    summary.textContent = st.summary || "";
+    notes.innerHTML = "";
+    if (info.error) notes.append(hortis.h("div", { class: "notes error" }, info.error));
+    if ((st.warnings || []).length) notes.append(hortis.h("div", { class: "notes" }, hortis.h("ul", {}, st.warnings.map((w) => hortis.h("li", {}, w)))));
+  };
+  try {
+    const info = await hortis.get(`/api/plugins/${name}`);
+    head(info.status, info);
+    hortis.on(`plugin.${name}.status`, (st) => head(st, info));
+    if (info.state !== "running") { el.append(hortis.h("div", { class: "empty" }, "This plugin isn't running. ", hortis.h("a", { href: "/settings#plugins" }, "Open Settings"))); return; }
+    hortis.mountPlugin(info, el, "page");
+  } catch (e) { hortis.toast(e.message, "error"); }
+});
+</script>
+{% endblock %}

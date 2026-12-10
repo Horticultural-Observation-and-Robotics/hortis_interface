@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block main %}
+<div class="page-head">
+  <h1>Dashboard</h1>
+  <p id="clock" class="num"></p>
+  <div class="actions"><button class="btn primary" id="capture-btn" type="button">Capture now</button></div>
+</div>
+<div class="board" id="board">
+  <section class="panel" id="switches-panel" data-category="grow">
+    <header><h2>Switches</h2><a class="summary" href="/switches">Schedules</a></header>
+    <div class="body" id="switch-list"></div>
+  </section>
+  <section class="panel" id="data-panel" data-category="data">
+    <header><h2>Experiment</h2><a class="summary" href="/data">Data</a></header>
+    <div class="body" id="exp-body"></div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endblock %}

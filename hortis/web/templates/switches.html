@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Switches{% endblock %}
+{% block main %}
+<div class="page-head">
+  <h1>Switches</h1>
+  <p>Lights, pumps and fans. In auto mode a switch follows its schedule; switching it by hand holds the new state until the schedule's next change.</p>
+</div>
+<div id="switches" class="stack"></div>
+<dialog id="schedule-dialog"></dialog>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/switches.js') }}"></script>{% endblock %}

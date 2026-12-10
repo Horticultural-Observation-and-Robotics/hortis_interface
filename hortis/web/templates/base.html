@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} | {{ site_name }}</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 29V15M16 15c0-6 4-10 11-10 0 7-4 10-11 10zM16 19c0-5-3-8-10-8 0 6 3 8 10 8z' fill='none' stroke='%232e7a4e' stroke-width='3' stroke-linecap='round'/></svg>">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/hortis.css') }}">
+  <script src="{{ url_for('static', filename='vendor/socket.io.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/hortis.js') }}"></script>
+</head>
+<body data-page="{{ page }}">
+  <header class="topbar">
+    <a class="brand" href="/">{{ site_name }}<small>v{{ version }}</small></a>
+    <nav class="nav" aria-label="Main">
+      <a href="/" class="{{ 'active' if page == 'dashboard' }}">Dashboard</a>
+      <a href="/switches" class="{{ 'active' if page == 'switches' }}">Switches</a>
+      {% for p in plugin_pages %}<a href="/p/{{ p.name }}" class="{{ 'active' if page == 'p/' ~ p.name }}">{{ p.title }}</a>{% endfor %}
+      <a href="/data" class="{{ 'active' if page == 'data' }}">Data</a>
+      <a href="/settings" class="{{ 'active' if page == 'settings' }}">Settings</a>
+    </nav>
+    <div class="chips">
+      <span class="chip" id="chip-socket" hidden title="Live updates are paused until the connection is back"><span class="dot bad"></span>Reconnecting</span>
+      <a class="chip" id="chip-exp" href="/data"><span class="dot"></span>…</a>
+      <a class="chip" id="chip-mqtt" href="/settings#system"><span class="dot"></span>MQTT</a>
+    </div>
+  </header>
+  <main>
+    {% block main %}{% endblock %}
+  </main>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,18 @@
+# Core
+Flask>=3.0
+Flask-SocketIO>=5.3
+simple-websocket>=1.0
+paho-mqtt>=2.0
+requests>=2.31
+pyserial>=3.5
+
+# Built-in plugins
+python-kasa>=0.10          # kasa: smart plugs
+# kiichigo                 # motion: pip install -e ~/repo/pico_firmware/kiichigoFirmware/host/python
+
+# Optional: cloud_sync
+# influxdb3-python>=0.10
+# boto3>=1.34
+
+# Development
+# pytest>=8

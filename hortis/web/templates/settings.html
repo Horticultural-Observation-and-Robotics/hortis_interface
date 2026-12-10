@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block main %}
+<div class="page-head"><h1>Settings</h1></div>
+<nav class="tabs" aria-label="Settings sections">
+  <a href="#plugins" data-tab="plugins">Plugins</a>
+  <a href="#system" data-tab="system">System</a>
+  <a href="#log" data-tab="log">Log</a>
+</nav>
+<section id="tab-plugins" data-tab-body="plugins"></section>
+<section id="tab-system" data-tab-body="system" hidden></section>
+<section id="tab-log" data-tab-body="log" hidden></section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/settings.js') }}"></script>{% endblock %}

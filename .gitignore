@@ -1,0 +1,21 @@
+# runtime folders (settings, secrets, database, images)
+config/
+data/
+custom_plugins/*
+!custom_plugins/README.md
+!custom_plugins/.gitignore
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+venv/
+.venv/
+.pytest_cache/
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
