@@ -2,7 +2,7 @@
 
 Ideas that have been thought through but not built yet, with what we already worked out, so
 whoever picks one up doesn't start from zero. Nothing here is a commitment; an item moves to
-[CHANGES.md](../CHANGES.md) when it is built.
+[CHANGES.md](https://github.com/Horticultural-Observation-and-Robotics/hortis_interface/blob/main/CHANGES.md) when it is built.
 
 **Contents:** [Several motion platforms](#several-motion-platforms)
 

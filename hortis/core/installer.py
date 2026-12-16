@@ -122,7 +122,7 @@ class Installer:
         return {"allowed": False, "how": "none", "user": current_user(),
                 "reason": f"this script needs root, and the server's user ({current_user()}) can't use "
                           "sudo without a password. Run the command on the Pi, or allow passwordless "
-                          "sudo (docs/INSTALL.md)"}
+                          "sudo (docs: Install → Passwordless sudo)"}
 
     def command_for_humans(self, script: Path, needs_root: bool, args: List[str]) -> str:
         try:

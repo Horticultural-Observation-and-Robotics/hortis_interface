@@ -3,7 +3,7 @@
 ## 1.0.0 (2026-12-16)
 
 First stable release. Supported platforms: Raspberry Pi OS Bookworm or later, 64-bit, Python 3.11+
-(see docs/INSTALL.md -> Supported platforms). Changes since 0.1.0:
+(see Getting started → Supported platforms in the docs). Changes since 0.1.0:
 
 - **Logbook**: record what people did and saw, next to the data. **Add note** in the header of
   every page (or on a capture): category (observation, intervention, maintenance, incident),
@@ -18,7 +18,7 @@ First stable release. Supported platforms: Raspberry Pi OS Bookworm or later, 64
 - Plugin API: `ctx.logbook_entry(text, subject)`.
 - **GitHub Actions**: the checks and tests run on every push and pull request (64-bit ARM and x86,
   Python 3.11 and 3.13), and pushing a version tag publishes a release with its notes
-  (`RELEASING.md`). Updating a Pi to a release: `docs/INSTALL.md`, Updating.
+  (`RELEASING.md`). Updating a Pi to a release: Getting started → Updating in the docs.
 - **Capture events in InfluxDB** (cloud_sync, on by default with InfluxDB, setting **Send capture
   events**): one `capture` point per finished capture, with its `capture_id`, each image's path and
   id (`image.<camera>_<stream>`), the waypoint and position, and the values every provider took at
@@ -78,7 +78,7 @@ First stable release. Supported platforms: Raspberry Pi OS Bookworm or later, 64
 ## 0.1.0 (2026-12-09)
 
 First version of hortis_interface, the successor of chip_interface (see
-[docs/MIGRATION.md](docs/MIGRATION.md)).
+[docs/MIGRATION.md](https://github.com/Horticultural-Observation-and-Robotics/hortis_interface/blob/main/docs/MIGRATION.md)).
 
 - Core: platform object without globals; plugin manager with discovery from built-in,
   `custom_plugins/` and pip entry points; settings specs with validation and generated forms;

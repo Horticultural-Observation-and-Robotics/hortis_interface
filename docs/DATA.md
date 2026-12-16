@@ -2,7 +2,7 @@
 
 What HORTIS records, where it keeps it, what each record looks like, how to get it out, and how
 it reaches the cloud. For installing and the backup/restore steps, read
-[INSTALL.md](INSTALL.md); for the HTTP endpoints in full, [API.md](API.md); for how the code is
+[Install](getting-started/install.md); for the HTTP endpoints in full, [API.md](API.md); for how the code is
 organised, [ARCHITECTURE.md](ARCHITECTURE.md).
 
 **Contents:** [The short version](#the-short-version) · [Where data lives](#where-data-lives) ·
@@ -51,7 +51,7 @@ organised, [ARCHITECTURE.md](ARCHITECTURE.md).
 
 The data folder is `data/` in the repository by default. Set `HORTIS_DATA_DIR` to move it,
 for example to a USB drive on a Pi with a small SD card. Settings live separately in `config/`
-(`HORTIS_CONFIG_DIR`); see [INSTALL.md → Where files go](INSTALL.md#where-files-go).
+(`HORTIS_CONFIG_DIR`); see [Install → Where files go](getting-started/install.md#where-files-go).
 
 ```
 data/
@@ -787,7 +787,7 @@ The health monitor checks the data every minute and shows a banner on every page
   `hortis.db.damaged-<time>` and a new one is started);
 - the last backup failed, or there has been no daily backup for two days.
 
-Restoring a backup: [INSTALL.md → Restoring a backup](INSTALL.md#restoring-a-backup).
+Restoring a backup: [Storage and backups → Restoring a backup](guide/storage.md#restoring-a-backup).
 
 ## How much space it takes
 

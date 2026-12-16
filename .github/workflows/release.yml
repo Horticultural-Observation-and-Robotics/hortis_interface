@@ -1,7 +1,8 @@
 # Publishes a GitHub release when a version tag (v1.2.3) is pushed, after checking that the tag
 # matches hortis/__init__.py, that CHANGES.md has a section for the version, and that the tests
 # pass. HORTIS has nothing to build: the release is the tagged source with its notes; a Pi is
-# updated to it with git (see docs/INSTALL.md -> Updating). Maintainers: see RELEASING.md.
+# updated to it with git (see docs/getting-started/updating.md). Afterwards, docs.yml publishes
+# this version's documentation. Maintainers: see RELEASING.md.
 #
 # To publish a tag that already exists (pushed before this workflow, or whose release was
 # deleted), run this workflow by hand (Actions -> Release -> Run workflow) and enter the tag.
@@ -29,6 +30,7 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.version.outputs.version }}
+      docs_version: ${{ steps.version.outputs.docs_version }}
     steps:
       - name: Check out
         uses: actions/checkout@v7
@@ -49,6 +51,8 @@ jobs:
             exit 1
           fi
           echo "version=$tag_version" >> "$GITHUB_OUTPUT"
+          base=${tag_version%%-*}
+          echo "docs_version=${base%.*}" >> "$GITHUB_OUTPUT"     # 1.2.3 -> 1.2
           echo "Version $tag_version"
 
   tests:
@@ -73,8 +77,12 @@ jobs:
       - name: Write the release notes
         env:
           VERSION: ${{ needs.check.outputs.version }}
+          DOCS_VERSION: ${{ needs.check.outputs.docs_version }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
+          # the docs of this version (a pre-release has none of its own: link the latest)
+          docs="https://horticultural-observation-and-robotics.github.io/hortis_interface/$DOCS_VERSION"
+          case "$VERSION" in *-*) docs="https://horticultural-observation-and-robotics.github.io/hortis_interface/latest" ;; esac
           # This version's CHANGES.md section ("## 1.2.3 ..." up to the next "## "), preferably
           # from the default branch, so wording fixed after tagging still makes it in.
           section() { awk -v v="${VERSION%%-*}" '/^## /{p = ($2 == v); next} p'; }
@@ -92,7 +100,9 @@ jobs:
             echo
             echo "## Installing or updating"
             echo
-            echo "New install: see [docs/INSTALL.md](https://github.com/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/docs/INSTALL.md)."
+            echo "Documentation for this version: <$docs/>"
+            echo
+            echo "New install: see [Install]($docs/getting-started/install/)."
             echo
             echo "Updating a HORTIS computer to this version:"
             echo
@@ -123,3 +133,16 @@ jobs:
             gh release create "$RELEASE_TAG" --verify-tag $prerelease \
               --title "HORTIS $VERSION" --notes-file notes.md
           fi
+
+  docs:
+    name: Publish the docs
+    needs: [check, release]
+    # pre-releases (v1.2.0-rc1) keep the docs as they are
+    if: ${{ !contains(needs.check.outputs.version, '-') }}
+    permissions:
+      contents: write             # to push the gh-pages branch
+    uses: ./.github/workflows/docs.yml
+    with:
+      ref: ${{ inputs.tag || github.ref_name }}
+      version: ${{ needs.check.outputs.docs_version }}
+      latest: true

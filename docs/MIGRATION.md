@@ -6,7 +6,7 @@ the new ones, and how to move a running platform across.
 
 ## Moving a platform across
 
-1. Install HORTIS next to chip_interface ([INSTALL.md](INSTALL.md)).
+1. Install HORTIS next to chip_interface ([Install](getting-started/install.md)).
 2. Stop chip_interface: `sudo systemctl disable --now chip_interface`.
 3. Preview, then import the old settings:
    ```bash

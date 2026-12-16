@@ -7,7 +7,7 @@ so the page draws them the same way. They live in ``config/system.json``; the MQ
 
 Helpers: serial port list (for settings with ``"suggest": "serial_ports"``), Wi-Fi scan and
 join through NetworkManager (``nmcli``), reboot. Commands that need root use ``sudo -n`` (never
-prompts): see docs/INSTALL.md → Passwordless sudo.
+prompts): see docs/getting-started/install.md → Passwordless sudo.
 """
 
 from __future__ import annotations
@@ -168,7 +168,7 @@ def reboot() -> None:
     res = _run(["sudo", "-n", "systemctl", "reboot"])
     if res.returncode != 0:
         raise RuntimeError((res.stderr or "reboot refused").strip() +
-                           " (passwordless sudo needed: see docs/INSTALL.md)")
+                           " (passwordless sudo needed: see the docs, Install → Passwordless sudo)")
 
 
 def host_info(data_dir: Optional[Path] = None) -> dict:

@@ -1,0 +1,154 @@
+# The HORTIS documentation site, built from docs/ and published to GitHub Pages by
+# .github/workflows/docs.yml (versioned with mike: latest = the newest release, dev = main).
+#
+# Preview while writing:   pip install -r requirements.txt -r docs/requirements.txt
+#                          python scripts/gen_plugin_docs.py && mkdocs serve
+#
+# Kept to Material for MkDocs features that Zensical (its successor) reads from mkdocs.yml as
+# they are: no extra MkDocs plugins and no hooks. Generated pages come from
+# scripts/gen_plugin_docs.py, which writes ordinary Markdown.
+
+site_name: HORTIS
+site_description: Horticulture Observation and Robotics Testbed for Intelligent Systems — the platform interface
+site_url: https://horticultural-observation-and-robotics.github.io/hortis_interface/
+repo_url: https://github.com/Horticultural-Observation-and-Robotics/hortis_interface
+repo_name: hortis_interface
+edit_uri: edit/main/docs/
+copyright: HORTIS · Horticultural Observation and Robotics
+
+docs_dir: docs
+exclude_docs: |
+  requirements.txt
+  assets/fonts/*.txt
+not_in_nav: |
+  INSTALL.md
+
+theme:
+  name: material
+  logo: assets/logo.svg
+  favicon: assets/favicon.svg
+  font: false                       # the fonts come from docs/assets/fonts (stylesheets/hortis.css)
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+    - navigation.instant
+    - toc.follow
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+    - content.action.edit
+
+extra_css:
+  - stylesheets/hortis.css
+
+extra:
+  version:
+    provider: mike
+    default: latest
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/Horticultural-Observation-and-Robotics
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.emoji:              # :material-...: icons, bundled with Material
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
+
+validation:
+  nav:
+    omitted_files: warn
+    not_found: warn
+  links:
+    not_found: warn
+    anchors: warn
+    absolute_links: info
+    unrecognized_links: info
+
+nav:
+  - Home: index.md
+  - Getting started:
+      - getting-started/index.md
+      - Supported platforms: getting-started/platforms.md
+      - Install: getting-started/install.md
+      - First setup: getting-started/first-setup.md
+      - Updating: getting-started/updating.md
+  - User guide:
+      - guide/index.md
+      - The dashboard: guide/dashboard.md
+      - Switches and schedules: guide/switches.md
+      - Sensor nodes: guide/sensors.md
+      - Motion platform: guide/motion.md
+      - Cameras: guide/cameras.md
+      - Experiments and captures: guide/experiments.md
+      - Logbook: guide/logbook.md
+      - Cloud sync and archiving: guide/cloud-sync.md
+      - Storage and backups: guide/storage.md
+      - Troubleshooting: guide/troubleshooting.md
+  - Hardware:
+      - hardware/index.md
+      - Atmino environment node: hardware/atmino.md
+      - Nutrino nutrient node: hardware/nutrino.md
+      - Motion platform (kiichigo): hardware/gantry.md
+      - Cameras (campi): hardware/cameras.md
+      - Smart plugs: hardware/plugs.md
+      - MQTT broker: hardware/mqtt-broker.md
+  - Plugins:
+      - plugins/index.md
+      - Kasa smart plugs: plugins/kasa.md
+      - Virtual switches: plugins/virtual_switches.md
+      - Atmino environment: plugins/atmino.md
+      - Nutrino nutrient tank: plugins/nutrino.md
+      - Motion platform: plugins/motion.md
+      - Cameras (campi): plugins/camera.md
+      - Cloud sync: plugins/cloud_sync.md
+  - Developers:
+      - developers/index.md
+      - Writing plugins: PLUGINS.md
+      - HTTP API: API.md
+      - Data reference: DATA.md
+      - Architecture: ARCHITECTURE.md
+      - Moving from chip_interface: MIGRATION.md
+      - Releasing: developers/releasing.md
+  - Changelog: changelog.md
+  - Roadmap: ROADMAP.md

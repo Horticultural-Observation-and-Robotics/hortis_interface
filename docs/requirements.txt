@@ -1,0 +1,5 @@
+# Building the documentation site (mkdocs.yml). Pinned, so every build of a version looks the same.
+# The plugin pages are generated from the code, so HORTIS's own requirements.txt is needed too.
+mkdocs==1.6.1
+mkdocs-material==9.8.2
+mike==2.2.0

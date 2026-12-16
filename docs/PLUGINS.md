@@ -13,7 +13,7 @@ automatically when it stops.
 [Requirements](#requirements) · [Install scripts](#install-scripts) ·
 [Sharing with pip](#sharing-with-pip) · [Rules](#rules)
 
-The authoritative reference is the docstrings in [`hortis/plugin_api.py`](../hortis/plugin_api.py).
+The authoritative reference is the docstrings in [`hortis/plugin_api.py`](https://github.com/Horticultural-Observation-and-Robotics/hortis_interface/blob/main/hortis/plugin_api.py).
 The built-in plugins in `hortis/plugins/` are worked examples (see the table in
 [ARCHITECTURE.md](ARCHITECTURE.md#plugins)).
 
@@ -193,7 +193,7 @@ settings={
 
 Common keys: `default`, `label`, `description`, `group`, `unit`, `live`,
 `suggest` (`"serial_ports"`, `"switches"`, or a list). Full reference:
-[`hortis/core/settings.py`](../hortis/core/settings.py).
+[`hortis/core/settings.py`](https://github.com/Horticultural-Observation-and-Robotics/hortis_interface/blob/main/hortis/core/settings.py).
 
 ## Switches
 
@@ -353,11 +353,11 @@ echo "Done: pyserial $(pip_version pyserial)"
 **Who runs it.** By default the script runs as the server's own user, which is all a
 `pip install` into HORTIS's venv needs; no sudo is involved, so the buttons work on any Pi. If
 the plugin needs system packages or services, set `install_needs_root=True`: the script then runs
-with `sudo -n`, which needs [passwordless sudo](INSTALL.md#passwordless-sudo) (otherwise the
+with `sudo -n`, which needs [passwordless sudo](getting-started/install.md#passwordless-sudo) (otherwise the
 card says so and shows the command to run by hand). Either way, the helpers run pip and git as
 the server's user, so the venv never gets files owned by root.
 
-**Helpers** in [`scripts/plugin_lib.sh`](../scripts/plugin_lib.sh):
+**Helpers** in [`scripts/plugin_lib.sh`](https://github.com/Horticultural-Observation-and-Robotics/hortis_interface/blob/main/scripts/plugin_lib.sh):
 
 | | |
 |---|---|

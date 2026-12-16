@@ -17,7 +17,7 @@ stick) for that, and use cloud sync for an off-site copy. Backups are only image
 database (no photos), about the size of hortis.db, so a week of them is small.
 
 Backups can be downloaded and deleted from Settings → System (to free space, or before taking
-the drive away). Restoring is a manual step on purpose (docs/INSTALL.md → Restoring a backup).
+the drive away). Restoring is a manual step on purpose (docs/guide/storage.md → Restoring a backup).
 """
 
 from __future__ import annotations

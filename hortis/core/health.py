@@ -176,7 +176,7 @@ class HealthMonitor:
         db = self.p.db
         latest = self.p.backups.latest()
         restore = (f" The latest backup is {latest['name']} (Settings → System); restoring it is described "
-                   f"in docs/INSTALL.md → Restoring a backup.") if latest else " There is no local backup yet."
+                   f"in the docs, Storage and backups → Restoring a backup.") if latest else " There is no local backup yet."
         if db.moved_aside and "database_moved" not in self._dismissed:
             issues["database_moved"] = _issue(
                 "database_moved", "critical", "The database was damaged and has been replaced",

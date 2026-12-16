@@ -54,7 +54,7 @@ works too, for example for development.
 It works with the kiichigo motion controller (Pico / Pico 2), atmino and nutrino sensor nodes
 (firmware 1.0.0+, Pico W / Pico 2 W), campi camera servers (USB webcam or Luxonis OAK), TP-Link
 Kasa / Tapo plugs, any MQTT broker, and optionally InfluxDB 3 and Amazon S3. Details, including
-what isn't supported: [docs/INSTALL.md → Supported platforms](docs/INSTALL.md#supported-platforms).
+what isn't supported: [Supported platforms](docs/getting-started/platforms.md).
 
 ## Quick start
 
@@ -66,8 +66,8 @@ sudo bash scripts/install.sh                  # add --with-broker to run the MQT
 
 This installs everything (including the kiichigo motion library, cloned from the
 kiichigoMotion repository), sets HORTIS up as a service that starts on boot, and prints the
-address to open. Run it again after a `git pull` to update. Options: `--help`, and
-[docs/INSTALL.md](docs/INSTALL.md).
+address to open. To update, see [Updating](docs/getting-started/updating.md). Options: `--help`, and
+[Install](docs/getting-started/install.md).
 
 For development on any computer:
 
@@ -94,7 +94,7 @@ Coming from chip_interface? `python scripts/migrate_chip_config.py ~/repo/chip_i
 previews the import of your plugs, schedules, waypoints and broker; add `--write` to apply it.
 
 Passwordless sudo for Wi-Fi and reboot, putting the data on a USB drive, and connecting each
-piece of hardware: [docs/INSTALL.md](docs/INSTALL.md).
+piece of hardware: [Install](docs/getting-started/install.md) and [Hardware](docs/hardware/index.md).
 
 ## Layout
 
@@ -137,9 +137,15 @@ hortis_interface/
 
 ## Documentation
 
+The full documentation, with user guides, hardware pages and one page per plugin, is at
+**<https://horticultural-observation-and-robotics.github.io/hortis_interface/latest/>** (built from the `docs/` folder; the docs of each release are kept).
+The main files, if you are reading on GitHub:
+
 | Document | Read it to |
 |---|---|
-| [docs/INSTALL.md](docs/INSTALL.md) | install on a Raspberry Pi, run as a service, configure the hardware |
+| [docs/getting-started/](docs/getting-started/install.md) | install on a Raspberry Pi, run as a service, update |
+| [docs/guide/](docs/guide/index.md) | use each part of the interface |
+| [docs/hardware/](docs/hardware/index.md) | set up the sensor nodes, gantry, cameras and plugs |
 | [docs/DATA.md](docs/DATA.md) | understand experiments, what is recorded and in what format, exports, cloud sync and archiving |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | understand how the parts fit together before changing the code |
 | [docs/PLUGINS.md](docs/PLUGINS.md) | write a plugin (with a complete example) |

@@ -1,7 +1,7 @@
 # Releasing and maintaining
 
 For maintainers of hortis_interface. To install or update HORTIS, see
-[docs/INSTALL.md](docs/INSTALL.md).
+the [installation guide](https://horticultural-observation-and-robotics.github.io/hortis_interface/latest/getting-started/install/).
 
 **Contents:** [Versions](#versions) · [Automatic tests](#automatic-tests) ·
 [Releasing a new version](#releasing-a-new-version) · [When a release fails](#when-a-release-fails) ·
@@ -28,7 +28,7 @@ plugins written for the old one would break, and that is a major HORTIS version 
 
 ## Automatic tests
 
-Every push to `main` and every pull request runs [`.github/workflows/tests.yml`](.github/workflows/tests.yml):
+Every push to `main` and every pull request runs [`.github/workflows/tests.yml`](https://github.com/Horticultural-Observation-and-Robotics/hortis_interface/blob/main/.github/workflows/tests.yml):
 
 - **Lint**: pyflakes on the Python, shellcheck on the install scripts (warnings and errors), and
   a syntax check of the JavaScript.
@@ -62,7 +62,7 @@ supported range changes, change the `python` list in the workflow and `requires-
 4. Follow the **Release** run in the Actions tab. It checks the version, runs the full tests,
    then publishes the release under **Releases**, titled "HORTIS X.Y.Z", with the CHANGES.md section
    and update instructions.
-5. Update one Pi to it (docs/INSTALL.md, Updating) and check the header shows the new version.
+5. Update one Pi to it ([Updating](https://horticultural-observation-and-robotics.github.io/hortis_interface/latest/getting-started/updating/)) and check the header shows the new version.
 
 A tag with a suffix (`v1.1.0-rc1`) makes a **pre-release** of that version, for trying it on a Pi
 first. It isn't shown as the latest release. `__version__` stays `1.1.0`.
@@ -111,14 +111,76 @@ tests the code at that tag. For a tag that already has a release, it changes not
    `vendor/` and installs its Python library) and `cloud_sync/install.sh`;
 4. run `pytest`, listing any skipped test.
 
-**release.yml** runs when a `v*` tag is pushed (or by hand) and has three jobs in a row:
+**release.yml** runs when a `v*` tag is pushed (or by hand) and has four jobs in a row:
 
 1. **check**: the tag must look like `v1.2.3` and match `__version__`;
 2. **tests**: runs tests.yml on the tagged code (the same four jobs);
 3. **release**: takes the version's section of `CHANGES.md`, adds the update commands, and
    creates the GitHub release with GitHub's own token. Nothing is attached: HORTIS is installed
-   from the repository, and GitHub adds the source archives itself.
+   from the repository, and GitHub adds the source archives itself;
+4. **docs**: publishes this version's documentation (see below). Skipped for pre-releases.
 
 Neither needs secrets. The ARM machines (`ubuntu-24.04-arm`) are free for public repositories; for
 a private one, GitHub charges for them or they need a paid plan. Remove the `arm64` line from the
 matrix if they aren't available.
+
+## Documentation site
+
+The documentation at
+<https://horticultural-observation-and-robotics.github.io/hortis_interface/> is built from
+`docs/` and `mkdocs.yml` on `main`, with [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/),
+and versioned with [mike](https://github.com/jimporter/mike). Nobody edits the `gh-pages`
+branch: the workflows write it, one folder per version.
+
+| Version in the site's menu | What it is | Updated by |
+|---|---|---|
+| `1.0`, `1.1`, … | the docs as they were at that release (patch releases update their `X.Y`) | release.yml, **docs** job |
+| `latest` | an alias for the newest release; the site's address opens it | release.yml, **docs** job |
+| `dev` | `main` as it is now, including changes not released yet | docs.yml, every push to `main` |
+
+**docs.yml** runs on every pull request and every push to `main`. It installs HORTIS and
+`docs/requirements.txt`, checks that the generated plugin pages are up to date
+(`scripts/gen_plugin_docs.py --check`) and builds the site with `mkdocs build --strict`, so a
+broken link or a missing image fails the check. On `main` it then publishes `dev`. Run it by hand
+(**Actions → Docs → Run workflow**) with a version, such as `1.0`, to publish the docs of an
+existing tag: for example a release made before the site existed, or after fixing its docs.
+
+### Turning the site on (once)
+
+1. Push `main` with the docs, and let docs.yml run once: it creates the `gh-pages` branch.
+2. In the repository, **Settings → Pages**: Source **Deploy from a branch**, branch
+   **gh-pages**, folder **/ (root)**. Save. The site appears a minute later.
+3. Publish the current release: **Actions → Docs → Run workflow**, ref `v1.0.0`, version
+   `1.0`, latest ticked. This makes `latest` point to it, and the site's address open it. If the
+   `v1.0.0` tag was pushed before the docs were added, it has no `mkdocs.yml`: use ref `main`
+   instead. From the next release on, release.yml does this by itself.
+
+Until a release is published, the address opens nothing: open `…/hortis_interface/dev/`.
+
+### Previewing and checking locally
+
+```bash
+venv/bin/pip install -r docs/requirements.txt
+venv/bin/python scripts/gen_plugin_docs.py           # rewrite the plugin pages
+NO_MKDOCS_2_WARNING=1 venv/bin/mkdocs serve          # http://127.0.0.1:8000
+NO_MKDOCS_2_WARNING=1 venv/bin/mkdocs build --strict # what the check runs
+```
+
+Writing the pages:
+
+- Files outside `docs/` (`CHANGES.md`, `RELEASING.md`) are included with `--8<--`, so they are
+  written once. Their links must work both on GitHub and on the site: link to files outside
+  `docs/` with a full GitHub URL.
+- `docs/INSTALL.md` only says where each section moved, so old links keep working. Don't add to it.
+- Screenshots are in `docs/assets/screenshots/`, taken at 1280 × 820 from a demo setup.
+  Photos go in `docs/assets/photos/`; each `!!! photo` box names the file it is waiting for.
+  When you add the photo, replace the box with `![…](../assets/photos/name.jpg)`.
+- `NO_MKDOCS_2_WARNING=1` hides a notice Material prints about MkDocs 2.
+
+### Keeping the site maintainable
+
+Material for MkDocs is in maintenance mode (security and bug fixes until May 2027). Its
+authors' successor, [Zensical](https://zensical.org/), reads the same `mkdocs.yml` and has a
+version of mike. So the site uses only Material's own features and the `pymdownx` extensions: no
+extra MkDocs plugins and no hooks. When moving to Zensical, change `docs/requirements.txt` and
+the build commands in docs.yml and release.yml; the pages should not need to change.

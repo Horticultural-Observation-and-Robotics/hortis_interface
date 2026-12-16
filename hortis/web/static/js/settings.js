@@ -292,7 +292,7 @@
       }
       body.append(h("div", { class: "row" },
         hortis.button("Back up now", "", async () => { const r = await hortis.post("/api/backups"); hortis.toast(`Backed up: ${r.name} (${fmt.bytes(r.size_bytes)})`); draw(); }),
-        h("span", { class: "muted", style: { fontSize: "13px" } }, "Schedule, number kept and folder: System settings, Database backups. To restore one, see docs/INSTALL.md.")));
+        h("span", { class: "muted", style: { fontSize: "13px" } }, "Schedule, number kept and folder: System settings, Database backups. To restore one, see the docs: Storage and backups → Restoring a backup.")));
     };
     draw().catch((e) => body.append(h("p", { class: "muted" }, e.message)));
     return h("section", { class: "panel" }, h("header", {}, h("h2", {}, "Database backups")), body);

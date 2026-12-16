@@ -1,0 +1,104 @@
+# Builds the documentation site (docs/ and mkdocs.yml) and publishes it to GitHub Pages, one
+# folder per version on the gh-pages branch, with mike. See RELEASING.md -> Documentation site.
+#
+# - every pull request and push to main: check the generated plugin pages and build the site
+#   with --strict, so a broken link or a missing image fails the check;
+# - every push to main: also publish it as "dev";
+# - release.yml calls it after each release to publish "X.Y" and point "latest" to it;
+# - by hand (Actions -> Docs -> Run workflow): publish the docs of any ref as any version.
+
+name: Docs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Tag or branch to build, e.g. v1.0.0"
+        required: true
+      version:
+        description: "Version to publish it as, e.g. 1.0 (empty: dev)"
+        required: false
+        default: ""
+      latest:
+        description: "Also make it the latest version (the one the site opens)"
+        type: boolean
+        default: true
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: true
+      version:
+        type: string
+        required: true
+      latest:
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  # one run at a time per version (dev, 1.0, ...) or pull request; a newer push to main replaces
+  # a waiting dev run, but never a waiting release. Two versions publishing at the same moment
+  # are handled by the retry below.
+  group: docs-${{ inputs.version || github.ref }}
+  cancel-in-progress: false
+
+env:
+  NO_MKDOCS_2_WARNING: "1"        # hides Material's notice about MkDocs 2
+
+jobs:
+  docs:
+    name: Build and publish the docs
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write             # to push the gh-pages branch
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install HORTIS and the docs tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r docs/requirements.txt
+
+      - name: Check the generated plugin pages
+        run: python scripts/gen_plugin_docs.py --check
+
+      - name: Build the site (strict)
+        run: mkdocs build --strict
+
+      - name: Publish
+        if: github.event_name != 'pull_request'
+        env:
+          VERSION: ${{ inputs.version }}
+          LATEST: ${{ inputs.latest }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          publish() {
+            # start from the published branch each time; mike commits on top of it and pushes
+            git branch -D gh-pages 2> /dev/null || true
+            git fetch --depth 1 origin gh-pages:gh-pages || echo "No gh-pages branch yet: mike creates it"
+            if [ -z "$VERSION" ]; then
+              mike deploy --push --title "dev (unreleased)" dev
+            elif [ "$LATEST" = "true" ]; then
+              mike deploy --push --update-aliases "$VERSION" latest && mike set-default --push latest
+            else
+              mike deploy --push "$VERSION"
+            fi
+          }
+          # a push rejected because another run published first: try again on top of it
+          publish || { sleep 15; publish; } || { sleep 30; publish; }
+          mike list

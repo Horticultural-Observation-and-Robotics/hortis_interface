@@ -126,7 +126,7 @@ fi
 # ------------------------------------------------------------------ 2. python environment
 say "Python environment (venv/)"
 # python-kasa (Kasa plugin) and current releases of the other packages need 3.11: Raspberry Pi OS
-# Bookworm or later. See docs/INSTALL.md -> Supported platforms.
+# Bookworm or later. See docs/getting-started/platforms.md.
 python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))' \
     || die "HORTIS needs Python 3.11 or newer; this system has $(python3 -V 2>&1). Use Raspberry Pi OS Bookworm (Debian 12) or later."
 if [ ! -x "$REPO/venv/bin/python" ]; then
@@ -220,7 +220,7 @@ User=$RUN_USER
 WorkingDirectory=$REPO
 Environment=PYTHONUNBUFFERED=1
 Environment=HORTIS_PORT=$PORT
-# Optional settings (see docs/INSTALL.md "Where files go"), e.g.:
+# Optional settings (see docs/getting-started/install.md "Where files go"), e.g.:
 # Environment=HORTIS_DATA_DIR=/media/$RUN_USER/usbdrive/hortis_data
 # Environment=HORTIS_CONFIG_DIR=/home/$RUN_USER/.config/hortis
 ${extra_env}
@@ -250,7 +250,7 @@ say "Checks"
 if sudo -u "$RUN_USER" -n sudo -n true >/dev/null 2>&1; then
     echo "$RUN_USER can use sudo without a password: Wi-Fi setup and reboot work from the web page"
 else
-    warn "$RUN_USER needs a password for sudo, so Wi-Fi setup and reboot won't work from the web page (everything else does). On Raspberry Pi OS 6.2 or later, turn on passwordless sudo in 'sudo raspi-config' (or Control Centre > System); see docs/INSTALL.md 'Passwordless sudo'."
+    warn "$RUN_USER needs a password for sudo, so Wi-Fi setup and reboot won't work from the web page (everything else does). On Raspberry Pi OS 6.2 or later, turn on passwordless sudo in 'sudo raspi-config' (or Control Centre > System); see 'Passwordless sudo' in the docs (https://horticultural-observation-and-robotics.github.io/hortis_interface/latest/getting-started/install/)."
 fi
 
 IP="$(hostname -I 2>/dev/null | awk '{print $1}')"
@@ -278,7 +278,7 @@ The service starts on boot. Useful commands:
   journalctl -u $SERVICE -f                     follow the log
   sudo systemctl restart $SERVICE               restart
   git fetch --tags && git checkout <vX.Y.Z> && sudo bash scripts/install.sh
-                                                update HORTIS to a release (docs/INSTALL.md, Updating)
+                                                update HORTIS to a release (docs/getting-started/updating.md)
 
 Coming from chip_interface?  venv/bin/python scripts/migrate_chip_config.py ~/repo/chip_interface/config
 EOF
