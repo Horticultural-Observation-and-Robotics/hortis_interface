@@ -8,7 +8,7 @@ pyserial>=3.5
 
 # Plugin dependencies are installed by each plugin's install script: the Install / update
 # button in Settings → Plugins, or hortis/plugins/<name>/install.sh. scripts/install.sh runs
-# the ones for kasa (python-kasa) and motion (kiichigo, from the kiichigoFirmware repository),
+# the ones for kasa (python-kasa) and motion (kiichigo, from the kiichigoMotion repository),
 # and cloud_sync's with --with-cloud.
 
 # Development

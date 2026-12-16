@@ -2,8 +2,12 @@
 
 ## Unreleased
 
+- The motion library's repository was renamed **kiichigoFirmware → kiichigoMotion**
+  (`https://github.com/mohas95/kiichigoMotion.git`). The install scripts and docs use the new
+  name; the checkout is now `vendor/kiichigoMotion`, and an existing `vendor/kiichigoFirmware`
+  is moved there and pointed at the new URL on the next install / update.
 - `scripts/install.sh`: one-command install and update on the Pi, modelled on campi's: apt
-  packages, venv, the kiichigo library cloned from kiichigoFirmware (pinnable with
+  packages, venv, the kiichigo library cloned from kiichigoMotion (pinnable with
   `--kiichigo-ref`, or from a local checkout with `--kiichigo-src`), the `dialout` group, the
   systemd service (keeps your `Environment=` lines, replaces chip_interface's), optional
   Mosquitto broker (`--with-broker`) and cloud packages (`--with-cloud`), and checks.
@@ -12,7 +16,7 @@
   while the plugin is enabled. Scripts run as the server's user (no sudo needed for pip);
   `install_needs_root=True` runs them with `sudo -n`. `scripts/plugin_lib.sh` helpers.
 - Built-in install scripts: `kasa` (python-kasa), `motion` (kiichigo, cloned from
-  kiichigoFirmware; moved out of `scripts/install.sh`, which now calls it), `cloud_sync`
+  kiichigoMotion; moved out of `scripts/install.sh`, which now calls it), `cloud_sync`
   (influxdb3-python, boto3, or one of them). python-kasa is no longer in requirements.txt.
 - **Restart HORTIS** (Settings → System, and on a plugin card after an update that needs it):
   `POST /api/system/restart`, under systemd.

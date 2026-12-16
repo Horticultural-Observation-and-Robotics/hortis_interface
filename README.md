@@ -9,7 +9,7 @@ hardware together:
 | Grow systems: lights, pumps, fans (Kasa / Tapo smart plugs) | Wi-Fi, python-kasa | `kasa` |
 | Environment node: air temperature, humidity, CO₂, PAR ([atmino firmware](../pico_firmware/atmino_pico_firmware)) | MQTT | `atmino` |
 | Nutrient tank node: pH, EC, water temperature, level ([nutrino firmware](../pico_firmware/nutrino_pico_firmware)) | MQTT | `nutrino` |
-| Gantry motion platform ([kiichigo firmware](../pico_firmware/kiichigoFirmware)) | USB serial, kiichigo protocol | `motion` |
+| Gantry motion platform ([kiichigo firmware](https://github.com/mohas95/kiichigoMotion)) | USB serial, kiichigo protocol | `motion` |
 | Cameras ([campi_server](../campi_server)) | HTTP data API | `camera` |
 | Cloud copies of the data (InfluxDB, Amazon S3) | HTTPS | `cloud_sync` |
 | Switches with no hardware, for testing | | `virtual_switches` |
@@ -47,7 +47,7 @@ sudo bash scripts/install.sh                  # add --with-broker to run the MQT
 ```
 
 This installs everything (including the kiichigo motion library, cloned from the
-kiichigoFirmware repository), sets HORTIS up as a service that starts on boot, and prints the
+kiichigoMotion repository), sets HORTIS up as a service that starts on boot, and prints the
 address to open. Run it again after a `git pull` to update. Options: `--help`, and
 [docs/INSTALL.md](docs/INSTALL.md).
 
@@ -56,7 +56,8 @@ For development on any computer:
 ```bash
 python3 -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
-pip install -e ~/repo/pico_firmware/kiichigoFirmware/host/python     # for the motion platform
+git clone https://github.com/mohas95/kiichigoMotion.git ../kiichigoMotion  # the motion library
+pip install -e ../kiichigoMotion/host/python                          # (any location works)
 pip install python-kasa                                              # for the Kasa plugs
 python -m hortis --port 5000         # http://localhost:5000
 ```
@@ -110,7 +111,7 @@ hortis_interface/
 ├── docs/                      ARCHITECTURE, PLUGINS, API, INSTALL, MIGRATION
 ├── config/                    created at runtime: settings and secrets (git-ignored)
 ├── data/                      created at runtime: hortis.db, images, exports (git-ignored)
-└── vendor/kiichigoFirmware/   cloned by install.sh for the kiichigo library (git-ignored)
+└── vendor/kiichigoMotion/     cloned by install.sh for the kiichigo library (git-ignored)
 ```
 
 ## Documentation

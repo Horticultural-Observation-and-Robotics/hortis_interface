@@ -64,7 +64,7 @@ use, so after it everything is in place:
 | Plugin | Installs | Script |
 |---|---|---|
 | kasa | python-kasa | `hortis/plugins/kasa/install.sh` |
-| motion | kiichigo, from the kiichigoFirmware repository (below) | `hortis/plugins/motion/install.sh` |
+| motion | kiichigo, from the kiichigoMotion repository (below) | `hortis/plugins/motion/install.sh` |
 | cloud_sync | influxdb3-python, boto3 (only with `--with-cloud`) | `hortis/plugins/cloud_sync/install.sh` |
 
 The built-in scripts only install Python packages, so they run as HORTIS's own user and need no
@@ -77,12 +77,12 @@ the plugin is disabled. Every script also runs by hand from the HORTIS folder, e
 ## The kiichigo library
 
 The motion plugin talks to the gantry through `kiichigo`, the Python host library that lives in
-the **kiichigoFirmware** repository (`host/python`), next to the firmware it talks to. It isn't
+the **kiichigoMotion** repository (`host/python`), next to the firmware it talks to. It isn't
 on PyPI, so the motion plugin's install script (run by `scripts/install.sh`, or the Motion
 platform card's **Install / update** button) fetches the repository:
 
-- **First run:** clones `https://github.com/mohas95/kiichigoFirmware.git` into
-  `vendor/kiichigoFirmware` (git-ignored) and installs `vendor/kiichigoFirmware/host/python` into
+- **First run:** clones `https://github.com/mohas95/kiichigoMotion.git` into
+  `vendor/kiichigoMotion` (git-ignored) and installs `vendor/kiichigoMotion/host/python` into
   the venv.
 - **Later runs:** fetch and fast-forward that checkout, then reinstall the package, so
   `sudo bash scripts/install.sh`, or the button, also updates kiichigo.
@@ -94,13 +94,13 @@ platform card's **Install / update** button) fetches the repository:
 |---|---|
 | `--kiichigo-ref REF` | pin a tag, branch or commit (e.g. the one you flashed). A tag or commit stays fixed on later runs until you pass another `--kiichigo-ref`; a branch is followed. Versions before the Python library existed (e.g. `v1.0.0`) are refused with a message. |
 | `--kiichigo-repo URL` | clone from a fork or mirror. For a private repository use the SSH URL (`git@github.com:...`) and give the user a deploy key; git never prompts, it fails with a message instead. |
-| `--kiichigo-src PATH` | use a checkout you already have, e.g. `~/repo/pico_firmware/kiichigoFirmware`. It is installed but not pulled. |
+| `--kiichigo-src PATH` | use a checkout you already have, e.g. `/path/to/kiichigoMotion`. It is installed but not pulled. |
 | `--no-kiichigo` | skip it; install it later with the Motion platform card's button. |
 
 The same options work on the plugin's script directly, without the `kiichigo-` prefix:
 `bash hortis/plugins/motion/install.sh --ref v1.1.0` (the button always runs it without
 options: it follows the branch, or stays on the version you pinned). By hand without the script:
-`venv/bin/pip install <kiichigoFirmware>/host/python`, or `pip install -e ...` while developing
+`venv/bin/pip install <kiichigoMotion checkout>/host/python`, or `pip install -e ...` while developing
 the library.
 
 ## Manual install
@@ -115,7 +115,7 @@ source venv/bin/activate
 pip install --upgrade pip
 pip install -r requirements.txt
 bash hortis/plugins/kasa/install.sh                               # Kasa plugs
-bash hortis/plugins/motion/install.sh                             # motion: clones kiichigoFirmware
+bash hortis/plugins/motion/install.sh                             # motion: clones kiichigoMotion
 bash hortis/plugins/cloud_sync/install.sh                         # optional: cloud sync
 
 python -m hortis --port 5000          # Ctrl-C to stop

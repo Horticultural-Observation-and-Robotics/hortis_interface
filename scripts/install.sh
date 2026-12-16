@@ -13,11 +13,11 @@
 #   sudo bash scripts/install.sh --uninstall       remove the service (and the broker settings this
 #                                                  script wrote); keeps the code, venv, config and data
 #
-# The motion platform's Python library (kiichigo) lives in the kiichigoFirmware repository, next to
+# The motion platform's Python library (kiichigo) lives in the kiichigoMotion repository, next to
 # the firmware it talks to. hortis/plugins/motion/install.sh clones that repository into
-# vendor/kiichigoFirmware (git-ignored), pulls it on later runs, and installs host/python from it:
+# vendor/kiichigoMotion (git-ignored), pulls it on later runs, and installs host/python from it:
 #   --kiichigo-ref TAG|BRANCH|COMMIT   check out this version (default: the repository's default branch)
-#   --kiichigo-repo URL                clone from another URL (default: https://github.com/mohas95/kiichigoFirmware.git)
+#   --kiichigo-repo URL                clone from another URL (default: https://github.com/mohas95/kiichigoMotion.git)
 #   --kiichigo-src PATH                use a checkout you already have instead (it is not pulled)
 #   --no-kiichigo                      skip it (the motion plugin then can't be enabled)
 # Flash the firmware from the same version: the host library refuses a controller whose protocol
@@ -29,7 +29,7 @@
 #   3. serial port access for the motion controller (the 'dialout' group)
 #   4. plugin dependencies, with each plugin's install script (the one its Install / update button
 #      in Settings > Plugins runs): python-kasa (kasa); kiichigo (motion), cloned from the
-#      kiichigoFirmware repository; the cloud libraries (cloud_sync) with --with-cloud
+#      kiichigoMotion repository; the cloud libraries (cloud_sync) with --with-cloud
 #   5. /etc/systemd/system/hortis.service for this folder, user and port (keeps Environment= lines
 #      you added to an existing one), enabled and (re)started; disables an old chip_interface service
 #   6. checks: the packages import, passwordless sudo (Wi-Fi and reboot from the web page need it),
@@ -41,7 +41,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$SCRIPT_DIR/.." && pwd)"
 SERVICE=hortis.service
 OLD_SERVICE=chip_interface.service
-KIICHIGO_REPO_DEFAULT="https://github.com/mohas95/kiichigoFirmware.git"
+KIICHIGO_REPO_DEFAULT="https://github.com/mohas95/kiichigoMotion.git"
 # overridable for testing only
 UNIT_DIR="${HORTIS_UNIT_DIR:-/etc/systemd/system}"
 MOSQ_CONF="${HORTIS_MOSQ_CONF:-/etc/mosquitto/conf.d/hortis.conf}"

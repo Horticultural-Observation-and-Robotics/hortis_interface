@@ -1,6 +1,6 @@
 """
 Motion platform: the HORTIS gantry, driven by the kiichigo motion controller
-(pico_firmware/kiichigoFirmware) through its Python host library ``kiichigo``.
+(github.com/mohas95/kiichigoMotion) through its Python host library ``kiichigo``.
 
 What it does
 ------------
@@ -48,7 +48,7 @@ from flask import request
 from hortis.plugin_api import Plugin, PluginDefinition, PythonPackage, schedule as sched
 
 AXES = ("x", "y", "z")
-KIICHIGO_HINT = "bash hortis/plugins/motion/install.sh (clones kiichigoFirmware, installs host/python)"
+KIICHIGO_HINT = "bash hortis/plugins/motion/install.sh (clones kiichigoMotion, installs host/python)"
 
 
 class Abort(Exception):

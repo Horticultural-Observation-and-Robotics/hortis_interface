@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installs / updates / removes kiichigo, the Python library that talks to the kiichigo motion
-# controller. It isn't on PyPI: it lives in the kiichigoFirmware repository (host/python), next to
-# the firmware it talks to, so this script clones that repository into vendor/kiichigoFirmware
+# controller. It isn't on PyPI: it lives in the kiichigoMotion repository (host/python), next to
+# the firmware it talks to, so this script clones that repository into vendor/kiichigoMotion
 # (git-ignored), pulls it on later runs, and installs host/python into HORTIS's venv.
 #
 # Run from Settings → Plugins (Install / update, Uninstall), or by hand from the HORTIS folder:
@@ -19,12 +19,12 @@ set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/../../../scripts/plugin_lib.sh"
 hortis_init "$@"
 
-REPO_URL_DEFAULT="https://github.com/mohas95/kiichigoFirmware.git"
+REPO_URL_DEFAULT="https://github.com/mohas95/kiichigoMotion.git"
 git_h() { as_hortis_user env GIT_SSH_COMMAND="ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new" git "$@"; }
 
 if [ "$UNINSTALL" = 1 ]; then
     pip_uninstall kiichigo
-    echo; echo "Done. Kept the checkout in vendor/kiichigoFirmware (delete it yourself if you want)."
+    echo; echo "Done. Kept the checkout in vendor/kiichigoMotion (delete it yourself if you want)."
     exit 0
 fi
 
@@ -45,18 +45,23 @@ if [ -n "$SRC" ]; then
     SRC="$(cd "$SRC" 2>/dev/null && pwd)" || die "--src: no folder '$SRC'"
     echo "using your checkout $SRC (not pulled: update it yourself)"
 else
-    SRC="$HORTIS_DIR/vendor/kiichigoFirmware"
+    SRC="$HORTIS_DIR/vendor/kiichigoMotion"
+    OLD="$HORTIS_DIR/vendor/kiichigoFirmware"   # made before the repository was renamed
+    if [ ! -e "$SRC" ] && [ -d "$OLD/.git" ]; then
+        echo "moving vendor/kiichigoFirmware to vendor/kiichigoMotion (the repository was renamed)"
+        as_hortis_user mv "$OLD" "$SRC"
+    fi
     if [ -d "$SRC/.git" ]; then
-        echo "updating vendor/kiichigoFirmware"
+        echo "updating vendor/kiichigoMotion"
         git_h -C "$SRC" remote set-url origin "$REPO_URL"
         git_h -C "$SRC" fetch --tags --prune origin \
             || die "can't fetch $REPO_URL. Check the network, or use --src with a local checkout"
     else
-        echo "cloning $REPO_URL into vendor/kiichigoFirmware"
+        echo "cloning $REPO_URL into vendor/kiichigoMotion"
         as_hortis_user mkdir -p "$HORTIS_DIR/vendor"
         git_h clone "$REPO_URL" "$SRC" || die "can't clone $REPO_URL.
   If the repository is private, give $HORTIS_USER an SSH deploy key and use
-  --repo git@github.com:mohas95/kiichigoFirmware.git, or use --src with a checkout you copied here."
+  --repo git@github.com:mohas95/kiichigoMotion.git, or use --src with a checkout you copied here."
     fi
     if [ -n "$REF" ]; then
         if git_h -C "$SRC" show-ref --verify --quiet "refs/remotes/origin/$REF"; then
@@ -68,14 +73,14 @@ else
         branch="$(git_h -C "$SRC" symbolic-ref --short -q HEAD || true)"
         if [ -n "$branch" ]; then
             git_h -C "$SRC" merge --ff-only "origin/$branch" \
-                || warn "vendor/kiichigoFirmware has local changes or diverged; left as it is"
+                || warn "vendor/kiichigoMotion has local changes or diverged; left as it is"
         else
             echo "on a fixed version (detached HEAD): use --ref to change it"
         fi
     fi
 fi
 [ -f "$SRC/host/python/pyproject.toml" ] || die "$SRC has no host/python/pyproject.toml.
-  Either it isn't the kiichigoFirmware repository, or this version predates the Python host library
+  Either it isn't the kiichigoMotion repository, or this version predates the Python host library
   (e.g. v1.0.0): use a newer --ref, such as main."
 
 # --force-reinstall: the package version rarely changes, the code does. pyserial comes with HORTIS.
