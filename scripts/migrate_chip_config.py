@@ -104,7 +104,11 @@ def main() -> None:
             if val(c.get("mqtt_pwd")):
                 merge("system_secrets.json", {"mqtt_password": val(c["mqtt_pwd"])})
         if val(c.get("mqtt_sub_topic")):
-            merge(f"plugins/{plugin}/settings.json", {"topic": val(c["mqtt_sub_topic"])})
+            # chip_interface's nodes published without their hostname in the topic: that is the
+            # "older firmware" topic now, read as the node named after the plugin.
+            topic = val(c["mqtt_sub_topic"])
+            key = "topic" if "+" in topic.split("/") else "legacy_topic"
+            merge(f"plugins/{plugin}/settings.json", {key: topic})
         print(f"  {name}: broker and topic")
 
     # ---- Kasa plugs and schedules

@@ -3,7 +3,7 @@
 {% block main %}
 <div class="page-head">
   <h1>Data</h1>
-  <p>Experiments, capture events and readings. Everything recorded is tagged with the active experiment.</p>
+  <p>Experiments, readings, the logbook and capture events. Everything recorded is tagged with the active experiment.</p>
 </div>
 <div class="split">
   <section class="panel" data-category="data">
@@ -15,6 +15,10 @@
     <div class="body" id="readings"></div>
   </section>
 </div>
+<section class="panel" data-category="data" style="margin-top:16px">
+  <header><h2>Logbook</h2><span class="summary" id="logbook-summary"></span></header>
+  <div class="body" id="logbook"></div>
+</section>
 <section class="panel" data-category="imaging" style="margin-top:16px">
   <header><h2>Capture events</h2><span class="summary" id="captures-summary"></span></header>
   <div class="body" id="captures"></div>

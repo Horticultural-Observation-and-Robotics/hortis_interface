@@ -194,6 +194,12 @@ class PluginManager:
         rec.definition = definition
         rec.load_error = None
         stored = read_json(self._plugin_dir(definition.name) / "settings.json", {})
+        if definition.migrate_settings is not None and stored:
+            try:
+                stored = definition.migrate_settings(dict(stored)) or stored
+            except Exception:
+                log.exception("plugin %s: migrating its stored settings failed; using them as they are",
+                              definition.name)
         self._settings[definition.name], rec.settings_warnings = spec_mod.load_stored(definition.settings, stored)
         stored_secrets = read_json(self._plugin_dir(definition.name) / "secrets.json", {})
         self._secrets[definition.name], _ = spec_mod.load_stored(definition.secrets, stored_secrets)

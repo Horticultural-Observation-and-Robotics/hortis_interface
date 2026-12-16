@@ -131,6 +131,7 @@ Python doesn't re-import modules.
 | `settings`, `settings_order` | see [Settings](#settings) |
 | `secrets` | same format; stored mode 600, never sent to the browser |
 | `validate` | `validate(values) -> {setting: message}` for checks across settings |
+| `migrate_settings` | `migrate(stored) -> stored`: adapt a settings file saved by an older version of the plugin (renamed settings, changed defaults) before it is checked |
 | `requirements` | `[Requirement]`, see [Requirements](#requirements) |
 | `install_script`, `install_actions`, `install_needs_root` | buttons that install the requirements, see [Install scripts](#install-scripts) |
 | `panel` | JavaScript file (relative to the plugin folder) drawing the panel |
@@ -163,9 +164,12 @@ Python doesn't re-import modules.
 | `ctx.register_switch(sw)` | add a `Switch` |
 | `ctx.set_switch(id, on)`, `ctx.switch_states()` | control any switch (e.g. lights for imaging) |
 | `ctx.register_capture_provider(fn, name=None, timeout=60)` | contribute to capture events |
+| `ctx.unregister_capture_provider(name=None)` | remove one early (a device was removed) |
+| `ctx.update_settings(values)` | change some of your own settings, validated and saved like the form (e.g. remember a device found on the network) |
 | `ctx.capture(trigger, location, run_id)` | run a capture event now |
 | `ctx.record(kind, payload, device_id=None)` | store a reading under the active experiment |
 | `ctx.active_experiment()` | its id or `None` |
+| `ctx.logbook_entry(text, subject="")` | write a system entry in the logbook, for events people should see next to the data (an E-STOP, a device failure); not for routine status. The same text is kept at most every 10 minutes |
 | `ctx.mqtt.subscribe(topic, fn)`, `ctx.mqtt.publish(topic, payload)`, `ctx.mqtt.connected` | the shared broker connection |
 | `ctx.database`, `ctx.platform_data_dir` | read what was recorded (exports, sync) |
 
@@ -216,7 +220,9 @@ waypoint during routines) and `run_id`. Raise to report a failure; the capture i
 
 ## MQTT sensor nodes
 
-For a node that publishes JSON on a topic, subclass `MqttSensorPlugin`:
+For nodes that publish JSON on a topic, subclass `MqttSensorPlugin`. One plugin serves any
+number of nodes of its kind, told apart by a `+` level of the topic: the node's hostname, as the
+atmino and nutrino firmware publish it.
 
 ```python
 from hortis.plugin_api import MqttSensorPlugin, PluginDefinition, mqtt_sensor_settings
@@ -225,12 +231,27 @@ class SoilNode(MqttSensorPlugin):
     kind = "soil"
     fields = {"moisture_pct": {"label": "Soil moisture", "unit": "%", "digits": 0}}
 
-PLUGIN = PluginDefinition(name="soil", title="Soil node", create=SoilNode, category="sensing",
-                          settings=mqtt_sensor_settings("soil/sensor_out"))
+PLUGIN = PluginDefinition(name="soil", title="Soil nodes", create=SoilNode, category="sensing",
+                          settings=mqtt_sensor_settings("soil/+/sensor_out"))
 ```
 
-That gives subscription, value tiles on the dashboard, logging every `log_interval_s`, a stale
-warning and a capture provider. See `atmino` (the whole plugin) and `nutrino` (adds commands).
+Per node, that gives: discovery (a node that publishes is added to the **Nodes** setting, where
+you give it a name), value tiles on the dashboard under its name, readings stored every
+`log_interval_s` with `device_id` = the node, a stale warning, and a capture provider named
+`soil.<node>`. A topic without `+` means a single node, named after the plugin.
+
+`mqtt_sensor_settings(topic, log_interval_s=60, legacy_topic="", node_fields=None)`:
+
+- `legacy_topic`: a topic without the node's name, from older firmware. Its messages count as
+  the node named after the plugin, so that node's capture provider is just `soil`, and its readings
+  keep the device id they had.
+- `node_fields`: extra columns of the Nodes table, i.e. per-node settings (nutrino's tank
+  distances). Read them with `self.ctx.settings["nodes"]`.
+
+Override `process(node_id, payload) -> payload` to add derived values before a message is shown
+and stored, and `node_status(node_id, name) -> dict` to add to a node's part of `status()`. See
+`atmino` (the whole plugin is a field list) and `nutrino` (per-node commands, messages and tank
+level).
 
 ## Endpoints
 
@@ -248,7 +269,9 @@ JSON. Uncaught exceptions become `500 {"error": ...}`. `/panel.js` and `/static`
 ## Panels and pages
 
 Without a `panel`, the dashboard shows the plugin's state, summary, warnings, and value tiles
-if `status()` has `fields` and `latest` (as `MqttSensorPlugin` does).
+if `status()` has `fields` and either `nodes` (one block of tiles per node, as
+`MqttSensorPlugin` does) or `latest`. A panel script can draw the same tiles with
+`hortis.readouts(el, status)`.
 
 With `panel="panel.js"`:
 

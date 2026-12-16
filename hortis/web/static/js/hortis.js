@@ -10,7 +10,7 @@
  *   hortis.fmt.*                        time, ago, num
  *   hortis.strip(blocks, kind, opts)    the 24 h photoperiod strip of an on/off schedule
  *   hortis.settingsForm(el, opts)       a form drawn from a settings spec (see core/settings.py)
- *   hortis.readouts(el, status)         value tiles for MQTT sensor plugins
+ *   hortis.readouts(el, status, opts)   value tiles for MQTT sensor plugins (one block per node)
  *   hortis.registerPanel(name, {mount}) used by plugin panel scripts (docs/PLUGINS.md)
  *
  * Set hortis.debug = true in the browser console to log every live event.
@@ -148,6 +148,12 @@
     num(v, digits) {
       if (v === null || v === undefined || Number.isNaN(v)) return "–";
       return Number(v).toFixed(digits === undefined ? 1 : digits);
+    },
+    bytes(b) {
+      if (b === null || b === undefined) return "–";
+      if (b >= 1e9) return `${(b / 1e9).toFixed(1)} GB`;
+      if (b >= 1e6) return `${(b / 1e6).toFixed(1)} MB`;
+      return `${Math.max(0, Math.round(b / 1e3))} kB`;
     },
     minutes(m) {
       const hh = Math.floor(m / 60), mm = m % 60;
@@ -403,24 +409,45 @@
   };
 
   // ------------------------------------------------------------------ sensor readouts
-  hortis.readouts = function (el, status) {
+  /* Value tiles for an MQTT sensor plugin's status. With several nodes (status.nodes), one block
+     per node with its name; opts.extra(node) may return more elements for a node's block. */
+  hortis.readouts = function (el, status, opts = {}) {
     const fields = status.fields || {};
-    const values = (status.latest && status.latest.values) || {};
+    const tiles = (values) => {
+      const grid = h("div", { class: "readouts" });
+      for (const [key, f] of Object.entries(fields)) {
+        if (!(key in values) && key === "level_pct") continue;
+        const v = values[key];
+        const ok = typeof v === "number";
+        grid.append(h("div", { class: "readout" + (ok ? "" : " missing") },
+          h("div", { class: "label" }, f.label || key),
+          h("div", { class: "value" }, ok ? hortis.fmt.num(v, f.digits) : "–", ok && f.unit ? h("small", {}, f.unit.trim()) : null)));
+      }
+      return grid;
+    };
+    const updated = (n) => h("p", { class: "faint", style: { margin: "8px 0 0", fontSize: "13px" } },
+      n.latest ? `Updated ${hortis.fmt.ago(n.latest.time)}, ${n.received} messages since start` : "Waiting for the first message");
     el.innerHTML = "";
-    const grid = h("div", { class: "readouts" });
-    for (const [key, f] of Object.entries(fields)) {
-      if (!(key in values) && key === "level_pct") continue;
-      const v = values[key];
-      const ok = typeof v === "number";
-      grid.append(h("div", { class: "readout" + (ok ? "" : " missing") },
-        h("div", { class: "label" }, f.label || key),
-        h("div", { class: "value" }, ok ? hortis.fmt.num(v, f.digits) : "–", ok && f.unit ? h("small", {}, f.unit.trim()) : null)));
+    const nodes = status.nodes || (status.latest !== undefined ? [{ id: "", name: "", latest: status.latest, received: status.received }] : []);
+    if (!nodes.length) {
+      el.append(h("p", { class: "muted", style: { margin: 0 } }, status.summary || "Waiting for the first node"));
+      return;
     }
-    el.append(grid);
-    const age = status.age_s;
-    el.append(h("p", { class: "faint", style: { marginTop: "8px", fontSize: "13px" } },
-      status.latest ? `Updated ${hortis.fmt.ago(status.latest.time)}, ${status.received} messages since start` : "Waiting for the first message"));
-    return age;
+    const several = nodes.length > 1;
+    const box = h("div", { class: "stack" });
+    for (const n of nodes) {
+      const block = h("div", { class: "node" });
+      if (several || (n.name && n.name !== n.id)) {
+        block.append(h("div", { class: "node-head" },
+          h("strong", {}, n.name || n.id),
+          n.name && n.name !== n.id ? h("span", { class: "faint" }, n.id) : null,
+          n.state && n.state !== "receiving" ? h("span", { class: `state ${n.state}` }, n.state) : null));
+      }
+      block.append(tiles((n.latest && n.latest.values) || {}), updated(n));
+      if (opts.extra) block.append(...[].concat(opts.extra(n) || []).filter(Boolean));
+      box.append(block);
+    }
+    el.append(box);
   };
 
   // ------------------------------------------------------------------ plugin panels
@@ -476,6 +503,255 @@
     return ctx;
   };
 
+  // ------------------------------------------------------------------ health banner (every page)
+  /* Storage and database warnings from the health monitor. Persistent: they stay until the cause
+     is fixed; only notices about something that already happened can be dismissed. */
+  hortis.drawHealth = function (health) {
+    const box = document.getElementById("health-banner");
+    if (!box || !health) return;
+    hortis.health = health;
+    box.innerHTML = "";
+    for (const i of health.issues || []) {
+      const row = h("div", { class: `banner ${i.level}` },
+        h("div", { class: "banner-text" }, h("strong", {}, i.title), " ", i.message),
+        h("div", { class: "row" },
+          (i.actions || []).map((a) => h("a", { class: "btn small", href: a.href }, a.label)),
+          i.dismissible ? hortis.button("Dismiss", "small", async () => {
+            hortis.drawHealth(await hortis.post(`/api/health/${i.id}/dismiss`));
+          }) : null));
+      box.append(row);
+    }
+  };
+
+  // ------------------------------------------------------------------ logbook (every page)
+  /* The logbook: the Add note dialog and how an entry is drawn. Used by the header button, the
+     Data page and capture details. */
+  const LOG_CATS = { observation: "Observation", intervention: "Intervention", maintenance: "Maintenance",
+    incident: "Incident", system: "System" };
+  const PERSON_CATS = ["observation", "intervention", "maintenance", "incident"];
+  const CAT_HELP = {
+    observation: "Something you noticed: plant health, a reading that looks off",
+    intervention: "Something done to the crop: dosing, topping up, harvest, pruning",
+    maintenance: "Work on the platform: replacing or calibrating a probe, cleaning",
+    incident: "Something went wrong: a failure, a leak, a node offline",
+  };
+  const store = {
+    get(k) { try { return window.localStorage.getItem(k) || ""; } catch (e) { return ""; } },
+    set(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* private mode */ } },
+  };
+  let subjectsCache = null;
+  hortis.logbookSubjects = async function () {
+    if (!subjectsCache) {
+      subjectsCache = hortis.get("/api/logbook/subjects").then((d) => d.subjects).catch(() => []);
+      setTimeout(() => { subjectsCache = null; }, 60000);
+    }
+    return subjectsCache;
+  };
+  hortis.logCategory = (c) => LOG_CATS[c] || c;
+
+  const pad = (n) => String(n).padStart(2, "0");
+  const toLocalInput = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+  async function sendForm(method, url, form) {
+    let res;
+    try { res = await fetch(url, { method, body: form }); } catch (e) {
+      throw new Error("The HORTIS server can't be reached. Check the network, then try again.");
+    }
+    const data = (res.headers.get("Content-Type") || "").includes("json") ? await res.json() : null;
+    if (!res.ok) throw new Error((data && data.error) || `${res.status} ${res.statusText}`);
+    return data;
+  }
+
+  /* Open the Add note dialog. opts: {capture_id, subject, entry (edit an existing one)}.
+     Resolves with the saved entry, or null when cancelled. */
+  hortis.noteDialog = async function (opts = {}) {
+    const edit = opts.entry || null;
+    let dlg = document.getElementById("note-dialog");
+    if (!dlg) { dlg = h("dialog", { id: "note-dialog", class: "note-dialog", "aria-labelledby": "note-title" }); document.body.append(dlg); }
+    dlg.innerHTML = "";
+    const [subjects, exps] = await Promise.all([hortis.logbookSubjects(),
+      hortis.get("/api/experiments").catch(() => ({ experiments: [], active: null }))]);
+
+    const isSystem = edit && edit.source === "system";
+    const cats = isSystem ? ["system", ...PERSON_CATS] : PERSON_CATS;
+    let category = edit ? edit.category : "observation";
+    const catHelp = h("p", { class: "help", style: { margin: "6px 0 0" } }, CAT_HELP[category] || "");
+    const catRow = h("div", { class: "cat-pick", role: "radiogroup", "aria-label": "Category" }, cats.map((c) => {
+      const id = `note-cat-${c}`;
+      const input = h("input", { type: "radio", name: "note-cat", id, value: c, checked: c === category,
+        onchange: () => { category = c; catHelp.textContent = CAT_HELP[c] || ""; } });
+      return [input, h("label", { for: id, class: `cat-opt cat-${c}` }, LOG_CATS[c])];
+    }));
+
+    const text = h("textarea", { id: "note-text", rows: 5, maxlength: 10000, required: true,
+      placeholder: "What happened, or what you did. E.g. Topped up tank A with 20 L; EC 1.2 → 1.4." }, edit ? edit.text : "");
+    const when = h("input", { type: "datetime-local", id: "note-when", max: toLocalInput(new Date()),
+      value: toLocalInput(edit ? new Date(edit.time) : new Date()) });
+    // the field has minutes only: left as it was, an entry gets the exact time of saving (new) or
+    // keeps its own (edit), so entries written within the same minute stay in order
+    const shownTime = when.value;
+    const nowBtn = h("button", { type: "button", class: "btn small", onclick: () => { when.value = toLocalInput(new Date()); } }, "Now");
+
+    const listId = "note-subjects";
+    const subject = h("input", { id: "note-subject", list: listId, maxlength: 120, value: edit ? edit.subject : (opts.subject || ""),
+      placeholder: "Optional: a switch, sensor node, camera…" });
+    const datalist = h("datalist", { id: listId }, subjects.map((sj) => h("option", { value: sj.value }, `${sj.label} (${sj.kind})`)));
+
+    const expSel = h("select", { id: "note-exp" },
+      h("option", { value: "" }, "No experiment"),
+      exps.experiments.map((e) => h("option", { value: e.experiment_id }, e.experiment_id + (e.active ? " (active)" : ""))));
+    expSel.value = edit ? (edit.experiment_id || "") : (exps.active || "");
+
+    const author = h("input", { id: "note-author", maxlength: 120, autocomplete: "name",
+      value: edit ? edit.author : store.get("hortis.author"), placeholder: "Optional: your name" });
+
+    let captureId = edit ? edit.capture_id : (opts.capture_id || null);
+    const captureRow = h("div", { class: "row" });
+    const drawCapture = () => {
+      captureRow.innerHTML = "";
+      if (!captureId) { captureRow.hidden = true; return; }
+      captureRow.hidden = false;
+      captureRow.append(h("span", {}, "About capture ", h("strong", {}, captureId)),
+        h("button", { type: "button", class: "btn small", onclick: () => { captureId = null; drawCapture(); } }, "Unlink"));
+    };
+    drawCapture();
+
+    // photos: existing ones (edit) can be removed, new ones are added on save
+    const removed = new Set();
+    const existing = h("div", { class: "photo-picks" }, (edit ? edit.photos : []).map((ph) => {
+      const fig = h("figure", {}, h("img", { src: `/api/logbook/photos/${ph.id}`, alt: ph.original_name || "photo" }),
+        h("button", { type: "button", class: "btn small", "aria-label": "Remove this photo", onclick: () => {
+          if (removed.has(ph.id)) { removed.delete(ph.id); fig.classList.remove("removing"); }
+          else { removed.add(ph.id); fig.classList.add("removing"); }
+        } }, "Remove"));
+      return fig;
+    }));
+    let files = [];
+    const previews = h("div", { class: "photo-picks" });
+    const fileInput = h("input", { type: "file", accept: "image/*", multiple: true, id: "note-photos", class: "visually-hidden",
+      onchange: () => {
+        files = files.concat(Array.from(fileInput.files)).slice(0, 10);
+        fileInput.value = "";
+        drawPreviews();
+      } });
+    const drawPreviews = () => {
+      previews.innerHTML = "";
+      files.forEach((f, i) => {
+        const url = URL.createObjectURL(f);
+        previews.append(h("figure", {}, h("img", { src: url, alt: f.name, onload: () => URL.revokeObjectURL(url) }),
+          h("button", { type: "button", class: "btn small", onclick: () => { files.splice(i, 1); drawPreviews(); } }, "Remove")));
+      });
+    };
+    const addPhotos = h("label", { for: "note-photos", class: "btn small" }, "Add photos");
+
+    const err = h("p", { class: "err", role: "alert", hidden: true });
+    const field = (label, forId, ...input) => h("div", { class: "note-field" }, h("label", { for: forId }, label), ...input);
+
+    const save = h("button", { type: "submit", class: "btn primary" }, edit ? "Save changes" : "Add to logbook");
+    const form = h("form", { method: "dialog", class: "stack" },
+      h("h2", { id: "note-title" }, edit ? "Edit logbook entry" : "Add to the logbook"),
+      h("div", {}, catRow, catHelp),
+      field("What happened", "note-text", text),
+      h("div", { class: "note-grid" },
+        field("When", "note-when", h("div", { class: "row", style: { flexWrap: "nowrap" } }, when, nowBtn)),
+        field("Experiment", "note-exp", expSel),
+        field("About", "note-subject", subject, datalist),
+        field("By", "note-author", author)),
+      captureRow,
+      h("div", { class: "note-field" }, h("span", { class: "label" }, "Photos"), existing, previews, h("div", {}, fileInput, addPhotos)),
+      err,
+      h("div", { class: "row end" },
+        h("button", { type: "button", class: "btn", onclick: () => { dlg.close(); } }, "Cancel"), save));
+    dlg.append(form);
+
+    return new Promise((resolve) => {
+      let result = null;
+      dlg.addEventListener("close", () => resolve(result), { once: true });
+      form.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        err.hidden = true;
+        if (!text.value.trim()) { err.textContent = "Write what happened or what you did."; err.hidden = false; text.focus(); return; }
+        if (!when.value) { err.textContent = "Set when it happened."; err.hidden = false; when.focus(); return; }
+        const fields = {
+          text: text.value.trim(), category,
+          time: when.value !== shownTime ? new Date(when.value).toISOString() : (edit ? edit.time : new Date().toISOString()),
+          subject: subject.value.trim(), author: author.value.trim(),
+          experiment_id: expSel.value, capture_id: captureId || "",
+        };
+        save.classList.add("busy");
+        try {
+          if (fields.author) store.set("hortis.author", fields.author);
+          let entry;
+          if (edit) {
+            entry = await hortis.post(`/api/logbook/${edit.id}`, fields);
+            for (const pid of removed) entry = await hortis.api("DELETE", `/api/logbook/${edit.id}/photos/${pid}`);
+            if (files.length) {
+              const fd = new FormData();
+              files.forEach((f) => fd.append("photos", f, f.name));
+              entry = await sendForm("POST", `/api/logbook/${edit.id}/photos`, fd);
+            }
+          } else {
+            const fd = new FormData();
+            Object.entries(fields).forEach(([k, v]) => fd.append(k, v));
+            files.forEach((f) => fd.append("photos", f, f.name));
+            entry = await sendForm("POST", "/api/logbook", fd);
+          }
+          result = entry;
+          hortis.toast(edit ? "Entry saved" : "Added to the logbook");
+          dlg.close();
+        } catch (e) {
+          err.textContent = e.message;
+          err.hidden = false;
+        } finally { save.classList.remove("busy"); }
+      });
+      dlg.showModal();
+      text.focus();
+    });
+  };
+
+  /* One entry, as an element. opts: {subjects: [..], showExperiment, inCapture, onChange} */
+  hortis.logEntry = function (e, opts = {}) {
+    const subjects = opts.subjects || [];
+    const sj = subjects.find((x) => x.value === e.subject);
+    const meta = [
+      e.author ? `by ${e.author}` : null,
+      e.subject ? `about ${sj ? sj.label : e.subject}` : null,
+      e.capture_id && !opts.inCapture ? `capture ${e.capture_id}` : null,
+      opts.showExperiment ? (e.experiment_id || "no experiment") : null,
+    ].filter(Boolean).join(", ");
+    const written = Math.abs(Date.parse(e.created_at) - Date.parse(e.time)) > 5 * 60 * 1000
+      ? `written ${hortis.fmt.dateTime(e.created_at)}` : null;
+    const history = e.history && e.history.length ? h("details", { class: "history" },
+      h("summary", {}, `Edited ${e.history.length === 1 ? "once" : `${e.history.length} times`}, last ${hortis.fmt.dateTime(e.updated_at)}`),
+      h("ol", {}, e.history.slice().reverse().map((v) => h("li", {},
+        h("span", { class: "faint" }, `until ${hortis.fmt.dateTime(v.until)}: `),
+        `${hortis.logCategory(v.category)}, ${hortis.fmt.dateTime(v.time)}${v.subject ? `, about ${v.subject}` : ""}${v.author ? `, by ${v.author}` : ""}. `,
+        h("span", { class: "old-text" }, v.text))))) : null;
+    const actions = h("div", { class: "row entry-actions" },
+      e.deleted_at
+        ? hortis.button("Restore", "small", async () => { await hortis.post(`/api/logbook/${e.id}/restore`); opts.onChange && opts.onChange(); }, "Entry restored")
+        : [h("button", { type: "button", class: "btn small", onclick: async () => {
+              const saved = await hortis.noteDialog({ entry: e });
+              if (saved && opts.onChange) opts.onChange();
+            } }, "Edit"),
+           hortis.button("Delete", "small danger", async () => {
+             if (!confirm("Delete this entry? It is hidden, not erased: Show deleted brings it back.")) return;
+             await hortis.api("DELETE", `/api/logbook/${e.id}`);
+             opts.onChange && opts.onChange();
+           })]);
+    return h("article", { class: `entry cat-${e.category}${e.deleted_at ? " deleted" : ""}` },
+      h("div", { class: "entry-head" },
+        h("span", { class: `cat cat-${e.category}` }, hortis.logCategory(e.category)),
+        h("time", { datetime: e.time }, hortis.fmt.dateTime(e.time)),
+        meta ? h("span", { class: "faint" }, meta) : null,
+        e.deleted_at ? h("span", { class: "state failed" }, "deleted") : null),
+      h("p", { class: "entry-text" }, e.text),
+      e.photos && e.photos.length ? h("div", { class: "thumbs small" }, e.photos.map((ph) => h("figure", {},
+        h("a", { href: `/api/logbook/photos/${ph.id}`, target: "_blank" },
+          h("img", { src: `/api/logbook/photos/${ph.id}`, alt: ph.original_name || "photo", loading: "lazy" }))))) : null,
+      h("div", { class: "entry-foot" }, written ? h("span", { class: "faint" }, written) : null, history, actions));
+  };
+
   // ------------------------------------------------------------------ header (every page)
   async function header() {
     const mqttChip = document.getElementById("chip-mqtt");
@@ -494,7 +770,10 @@
       expChip.append(h("span", { class: `dot ${e ? "ok" : "warn"}` }), e ? e.experiment_id : "No experiment");
       expChip.title = e ? (e.name || e.experiment_id) : "Records are stored without an experiment. Start one on the Data page.";
     };
+    const noteBtn = document.getElementById("note-btn");
+    if (noteBtn) noteBtn.addEventListener("click", () => hortis.noteDialog().catch((e) => hortis.toast(e.message, "error")));
     hortis.on("mqtt", drawMqtt);
+    hortis.on("health", hortis.drawHealth);
     hortis.on("experiment", (d) => drawExp(d.active));
     hortis.on("_socket", (up) => {
       if (!sockChip) return;
@@ -505,6 +784,7 @@
       hortis.state = st;
       drawMqtt(st.mqtt);
       drawExp(st.experiment);
+      hortis.drawHealth(st.health);
       dispatch({ topic: "_state", data: st });
     } catch (e) { hortis.toast(e.message, "error"); }
   }

@@ -1,6 +1,58 @@
 # Changes
 
-## Unreleased
+## 1.0.0 (2026-12-16)
+
+First stable release. Supported platforms: Raspberry Pi OS Bookworm or later, 64-bit, Python 3.11+
+(see docs/INSTALL.md -> Supported platforms). Changes since 0.1.0:
+
+- **Logbook**: record what people did and saw, next to the data. **Add note** in the header of
+  every page (or on a capture): category (observation, intervention, maintenance, incident),
+  when it happened (can be earlier than when it's written), text, optional author (remembered per
+  browser), subject (a switch, node, camera, the gantry), capture link, experiment, photos. The
+  Data page lists, filters and searches entries; edits keep the earlier versions; deleting hides
+  (restorable). HORTIS writes system entries for an E-STOP, motion alarms, low disk and database
+  problems. Exports as CSV or zip with photos. Cloud sync sends entries to InfluxDB (measurement
+  `logbook`, for Grafana annotations; edits replace their point) and photos to S3.
+- Database schema version 3 (`logbook`, `logbook_photos`); existing databases are upgraded
+  automatically after a backup.
+- Plugin API: `ctx.logbook_entry(text, subject)`.
+- **GitHub Actions**: the checks and tests run on every push and pull request (64-bit ARM and x86,
+  Python 3.11 and 3.13), and pushing a version tag publishes a release with its notes
+  (`RELEASING.md`). Updating a Pi to a release: `docs/INSTALL.md`, Updating.
+- **Capture events in InfluxDB** (cloud_sync, on by default with InfluxDB, setting **Send capture
+  events**): one `capture` point per finished capture, with its `capture_id`, each image's path and
+  id (`image.<camera>_<stream>`), the waypoint and position, and the values every provider took at
+  that moment. Grafana can show when captures happened, and the capture id or path leads to the
+  images on S3, on the Pi or in the database. Captures recorded before are sent too, a batch per round.
+- **Several atmino and nutrino nodes.** Firmware 1.0.0 (both) publishes under its hostname
+  (`atmino/<hostname>/sensor_out`, `nutrino/<hostname>/{sensor_out,status_out,cmd}`), and each
+  plugin serves any number of nodes: they are added to its **Nodes** setting when they first
+  publish (with a name, and per nutrino its tank distances), stored with `device_id` = the
+  hostname, shown in their own block of tiles, and captured by their own provider
+  (`atmino.<hostname>`). Nutrino calibration goes to the chosen node only. Nodes with older firmware
+  keep working as the node `atmino` / `nutrino`, with the same device id as before; stored
+  single-node settings are upgraded on start (the tank distances move to that node).
+- Plugin API: `MqttSensorPlugin` handles several nodes (`mqtt_sensor_settings(...,
+  legacy_topic, node_fields)`, `process()`, `node_status()`); `PluginDefinition.migrate_settings`;
+  `ctx.update_settings()`, `ctx.unregister_capture_provider()`.
+- **docs/DATA.md**: experiments, what is recorded and its formats, image files and calibration,
+  exports, analysis recipes, cloud sync (InfluxDB mapping, S3 layout), archiving and backups.
+- **Disk guard**: a banner on every page when the data drive has less than 10 GB free (red below
+  2 GB; both in Settings → System), with the days left at the last week's image rate. Recording
+  never stops; the banner asks to set up cloud sync (S3), then to archive uploaded images.
+- **Image archiving** (Data page, per experiment, with cloud sync + S3): offers the images zip,
+  then deletes local image files whose S3 copy is confirmed (exists, same size). Archived images
+  stay listed and open from S3; their calibration metadata stays local.
+- **Database backups**: daily at 03:15 into `data/backups/` (or another folder), last 7 kept,
+  checked after copying; **Back up now**, download and delete in Settings → System; a backup
+  before every database upgrade, and a catch-up backup when HORTIS was off at backup time.
+- **Self-check**: integrity check at start-up and daily, a test write every minute; a database
+  deleted while running is recreated at once, one that can't be opened is kept aside and
+  replaced; all reported in the banner with the latest backup to restore.
+- Database schema version 2 (`images.s3_key`, `images.archived_at`); existing databases are
+  upgraded automatically after a backup.
+- **Download database** no longer leaves a copy in `data/exports` (removed at start-up).
+- Settings → System keeps its declared order (Flask 3 sorted JSON keys); clearer MQTT labels.
 
 - The motion library's repository was renamed **kiichigoFirmware → kiichigoMotion**
   (`https://github.com/mohas95/kiichigoMotion.git`). The install scripts and docs use the new

@@ -224,11 +224,78 @@
               await hortis.post("/api/system/reboot");
               hortis.toast("Rebooting");
             })))),
+        storagePanel(),
+        backupsPanel(),
         wifiPanel())));
     hortis.settingsForm(formBox, {
-      spec: sys.settings_spec, values: sys.settings, secretsSpec: sys.secrets_spec, secretsSet: sys.secrets_set,
+      spec: sys.settings_spec, order: sys.settings_order, values: sys.settings, secretsSpec: sys.secrets_spec, secretsSet: sys.secrets_set,
       onSave: async (data) => { await hortis.post("/api/system", data); },
     });
+  }
+
+  /* What uses the data drive, from the health monitor (refreshed every minute). */
+  function storagePanel() {
+    const body = h("div", { class: "body stack" });
+    const draw = (health) => {
+      const s = (health || {}).storage || {};
+      body.innerHTML = "";
+      if (!s.total_bytes) { body.append(h("p", { class: "muted" }, "Checking…")); return; }
+      const pct = (b) => `${Math.max(0, (100 * b) / s.total_bytes).toFixed(2)}%`;
+      const other = Math.max(0, s.used_bytes - s.images_local_bytes - s.db_bytes - s.backups_bytes);
+      body.append(
+        h("p", { style: { margin: 0 } }, h("strong", {}, `${fmt.bytes(s.free_bytes)} free`), ` of ${fmt.bytes(s.total_bytes)}`,
+          s.days_left !== null && s.days_left !== undefined
+            ? (s.days_left > 730 ? `, more than two years at the last week's image rate`
+              : `, about ${Math.round(s.days_left)} days at the last week's image rate (${fmt.bytes(s.image_bytes_per_day)} a day)`) : ""),
+        h("div", { class: "meter", "aria-hidden": "true" },
+          h("span", { class: "m-images", style: { width: pct(s.images_local_bytes) } }),
+          h("span", { class: "m-db", style: { width: pct(s.db_bytes) } }),
+          h("span", { class: "m-backups", style: { width: pct(s.backups_bytes) } }),
+          h("span", { class: "m-other", style: { width: pct(other) } })),
+        h("div", { class: "legend" },
+          h("span", {}, h("i", { style: { background: "var(--light)" } }), `Images ${fmt.bytes(s.images_local_bytes)}`),
+          h("span", {}, h("i", { style: { background: "var(--water)" } }), `Database ${fmt.bytes(s.db_bytes)}`),
+          h("span", {}, h("i", { style: { background: "var(--ink-3)" } }), `Backups ${fmt.bytes(s.backups_bytes)}`),
+          h("span", {}, h("i", { style: { background: "var(--line)" } }), `Everything else ${fmt.bytes(other)}`)),
+        h("p", { class: "muted", style: { margin: 0, fontSize: "13px" } },
+          `Warnings appear below ${s.warn_gb} GB free (red below ${s.critical_gb} GB); recording never stops. Free space by archiving uploaded images (Data page) or deleting old backups below.`));
+    };
+    draw(hortis.health);
+    hortis.get("/api/health").then(draw).catch(() => {});
+    hortis.on("health", draw);
+    return h("section", { class: "panel" }, h("header", {}, h("h2", {}, "Storage")), body);
+  }
+
+  function backupsPanel() {
+    const body = h("div", { class: "body stack" });
+    const draw = async () => {
+      const { backups, status } = await hortis.get("/api/backups");
+      body.innerHTML = "";
+      body.append(h("p", { style: { margin: 0 } },
+        status.enabled ? `Every day at ${status.time}, keeping the last ${status.keep}. ` : "Daily backups are off. ",
+        h("span", { class: "muted" }, "Folder: "), h("code", {}, status.folder)));
+      if (status.last_error) body.append(h("div", { class: "notes error" }, `The last backup failed: ${status.last_error}`));
+      if (backups.length) {
+        body.append(h("div", { class: "scroll-x" }, h("table", { class: "table" }, h("tbody", {}, backups.map((b) => h("tr", {},
+          h("td", {}, b.name, b.kind !== "daily" ? h("span", { class: "faint" }, ` (${b.kind})`) : null),
+          h("td", { class: "narrow num" }, fmt.bytes(b.size_bytes)),
+          h("td", { class: "narrow" }, fmt.dateTime(b.created)),
+          h("td", { class: "narrow" }, h("div", { class: "row" },
+            h("a", { class: "btn small", href: `/api/backups/${encodeURIComponent(b.name)}` }, "Download"),
+            hortis.button("Delete", "small danger", async () => {
+              if (!confirm(`Delete the backup ${b.name}?`)) return;
+              await hortis.api("DELETE", `/api/backups/${encodeURIComponent(b.name)}`);
+              draw();
+            })))))))));
+      } else {
+        body.append(h("p", { class: "muted" }, "No backups yet."));
+      }
+      body.append(h("div", { class: "row" },
+        hortis.button("Back up now", "", async () => { const r = await hortis.post("/api/backups"); hortis.toast(`Backed up: ${r.name} (${fmt.bytes(r.size_bytes)})`); draw(); }),
+        h("span", { class: "muted", style: { fontSize: "13px" } }, "Schedule, number kept and folder: System settings, Database backups. To restore one, see docs/INSTALL.md.")));
+    };
+    draw().catch((e) => body.append(h("p", { class: "muted" }, e.message)));
+    return h("section", { class: "panel" }, h("header", {}, h("h2", {}, "Database backups")), body);
   }
 
   function wifiPanel() {

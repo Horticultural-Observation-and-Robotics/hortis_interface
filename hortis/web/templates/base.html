@@ -20,11 +20,13 @@
       <a href="/settings" class="{{ 'active' if page == 'settings' }}">Settings</a>
     </nav>
     <div class="chips">
+      <button class="chip note-btn" id="note-btn" type="button" title="Add to the logbook: what happened, or what you did">Add note</button>
       <span class="chip" id="chip-socket" hidden title="Live updates are paused until the connection is back"><span class="dot bad"></span>Reconnecting</span>
       <a class="chip" id="chip-exp" href="/data"><span class="dot"></span>…</a>
       <a class="chip" id="chip-mqtt" href="/settings#system"><span class="dot"></span>MQTT</a>
     </div>
   </header>
+  <div id="health-banner" class="health-banner" role="region" aria-label="Warnings" aria-live="polite"></div>
   <main>
     {% block main %}{% endblock %}
   </main>

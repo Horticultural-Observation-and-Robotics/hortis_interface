@@ -32,6 +32,8 @@ def test_migration(tmp_path):
     p.plugins.discover()
     assert p.system.values["mqtt_host"] == "10.0.0.5" and p.system.secrets["mqtt_password"] == "p"
     assert p.plugins.settings_of("kasa")["plugs"] == [{"key": "light", "name": "LED Light", "host": "10.0.0.9", "kind": "light"}]
+    a = p.plugins.settings_of("atmino")           # chip's topic is the older-firmware topic
+    assert a["legacy_topic"] == "atmino/sensor_out" and a["topic"] == "atmino/+/sensor_out"
     m = p.plugins.settings_of("motion")
     assert m["port"] == "/dev/ttyACM1" and m["x_max"] == 1000 and m["waypoints"][0]["y"] == 20
     sw = p.switches.snapshot("kasa.light")

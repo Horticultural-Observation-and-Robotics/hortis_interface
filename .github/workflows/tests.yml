@@ -1,0 +1,94 @@
+# Runs the checks and the test suite on every push to main and every pull request, on 64-bit ARM
+# (the processor family of a Raspberry Pi 4 / 5) and on x86, with the oldest supported Python
+# (3.11, Raspberry Pi OS Bookworm) and a current one. The release workflow runs it too.
+#
+# HORTIS is set up the way scripts/install.sh does it: a venv with requirements.txt, then each
+# plugin's own install script (kasa, motion, cloud_sync), so those scripts are tested as well.
+
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: "Commit, branch or tag to test (empty: the one that started the run)"
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Python (pyflakes)
+        run: |
+          pip install --quiet pyflakes
+          python -m pyflakes hortis tests scripts
+
+      - name: Shell scripts (shellcheck)
+        run: shellcheck -x -S warning scripts/*.sh hortis/plugins/*/install.sh
+
+      - name: JavaScript (syntax)
+        run: |
+          for f in hortis/web/static/js/*.js hortis/plugins/*/panel.js; do
+            node --check "$f" || exit 1
+          done
+
+  test:
+    name: Python ${{ matrix.python }}, ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.13"]
+        arch: [arm64, x64]
+        include:
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+          - arch: x64
+            runner: ubuntu-24.04
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      - name: Set up Python ${{ matrix.python }}
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Python environment (as install.sh makes it)
+        run: |
+          python -m venv venv
+          venv/bin/pip install --quiet --upgrade pip
+          venv/bin/pip install --quiet -r requirements.txt pytest
+          venv/bin/python -c 'import flask, flask_socketio, paho.mqtt, serial, requests'
+
+      - name: Plugin dependencies (the plugins' own install scripts)
+        run: |
+          bash hortis/plugins/kasa/install.sh
+          bash hortis/plugins/motion/install.sh
+          bash hortis/plugins/cloud_sync/install.sh
+
+      - name: Tests
+        # -rs lists skipped tests: none should be, every dependency is installed above
+        run: venv/bin/python -m pytest -q -rs

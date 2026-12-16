@@ -25,8 +25,9 @@ from .pages import bp as pages_bp
 def create_app(platform, secret_key: str = "hortis") -> tuple:
     app = Flask(__name__, static_folder="static", template_folder="templates")
     app.config["SECRET_KEY"] = secret_key
-    app.config["JSON_SORT_KEYS"] = False
+    app.json.sort_keys = False            # keep settings and specs in their declared order
     app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
+    app.config["MAX_CONTENT_LENGTH"] = 300 * 1024 * 1024    # logbook photos: up to 10 x 25 MB at once
     app.extensions["hortis"] = platform
     app.register_blueprint(pages_bp)
     app.register_blueprint(api_bp)

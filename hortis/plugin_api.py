@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import importlib.util
 import logging
+import re
 import shutil
 import threading
 import time
@@ -96,6 +97,10 @@ class PluginDefinition:
     validate      optional validate(values) -> {setting: error message}: checks across
                   settings that a spec can't express (e.g. min < max). Called with the complete,
                   type-checked values before they're saved; any error rejects the change.
+    migrate_settings  optional migrate(stored) -> stored: adapts a settings file written by an
+                  older version of the plugin (renamed settings, changed defaults) before it is
+                  checked against the spec. Called on every load; return the dict unchanged when
+                  there is nothing to do. The result is saved at the next settings change.
     """
     name: str
     create: Callable[["Context"], "Plugin"]
@@ -116,6 +121,7 @@ class PluginDefinition:
     install_script: Optional[str] = None
     install_actions: Optional[Dict[str, List[str]]] = None
     install_needs_root: bool = False
+    migrate_settings: Optional[Callable[[Dict[str, Any]], Dict[str, Any]]] = None
 
 
 # =========================================================================== plugin base
@@ -321,6 +327,9 @@ class Context:
         ctx.name                  the plugin's name
         ctx.settings              current settings (validated), a fresh dict each time
         ctx.secrets               current secrets
+        ctx.update_settings(values)  change some of the plugin's own settings, as the settings
+                                  form would (validated and saved; a non-live setting restarts
+                                  the plugin). E.g. remembering a newly found device
         ctx.config_dir            the plugin's config folder (small files of your own)
         ctx.data_dir              the plugin's data folder (files it produces; create as needed)
         ctx.log                   a logging.Logger ("hortis.plugin.<name>"); also shown on the
@@ -345,11 +354,17 @@ class Context:
         ctx.switch_states()       {switch_id: True/False/None}
         ctx.register_capture_provider(fn, name=None, timeout=60)
                                   fn(request) -> dict, called in every capture event
+        ctx.unregister_capture_provider(name=None)
+                                  remove one before the plugin stops (a device was removed)
         ctx.capture(trigger, location=None, run_id=None)
                                   run a capture event now (blocks until done) -> result dict
         ctx.record(kind, payload, device_id=None)
                                   store a reading (time series) under the active experiment
         ctx.active_experiment()   the active experiment id, or None
+        ctx.logbook_entry(text, subject="")
+                                  write a system entry in the logbook, for notable events people
+                                  should see next to the data (an E-STOP, a device failure). Not
+                                  for routine status: the same text is kept at most every 10 min
         ctx.database              the platform database (hortis/core/database.py), for plugins
                                   that read what was recorded (exports, cloud sync). Write
                                   through ctx.record / captures, not directly.
@@ -379,6 +394,11 @@ class Context:
     @property
     def secrets(self) -> Dict[str, Any]:
         return self._platform.plugins.secrets_of(self.name)
+
+    def update_settings(self, values: Dict[str, Any]) -> None:
+        """Validate and save some of this plugin's settings. Raises PluginError if invalid.
+        Don't call it from stop(), and keep in mind that a non-live setting restarts the plugin."""
+        self._platform.plugins.update(self.name, settings=values)
 
     # -------------------------------------------------------------- threads
     def sleep(self, seconds: float) -> bool:
@@ -434,6 +454,9 @@ class Context:
         self._platform.capture.register(pname, fn, owner=self.name, timeout=timeout)
         self._cleanups.append(lambda: self._platform.capture.unregister(pname))
 
+    def unregister_capture_provider(self, name: Optional[str] = None) -> None:
+        self._platform.capture.unregister(name or self.name)
+
     def capture(self, trigger: str = "manual", location: Any = None,
                 run_id: Optional[str] = None) -> dict:
         return self._platform.capture.capture(trigger=trigger, location=location, run_id=run_id)
@@ -445,6 +468,9 @@ class Context:
 
     def active_experiment(self) -> Optional[str]:
         return self._platform.experiments.active_id()
+
+    def logbook_entry(self, text: str, subject: str = "") -> Optional[dict]:
+        return self._platform.logbook.system(text, subject=subject or self.name)
 
     @property
     def database(self):
@@ -504,33 +530,92 @@ class _MqttForPlugin:
 
 
 # =========================================================================== MQTT sensor nodes
-def mqtt_sensor_settings(topic: str, log_interval_s: int = 60) -> Dict[str, dict]:
-    """The standard settings of an MQTT sensor node plugin (see MqttSensorPlugin)."""
+NODE_ID_PATTERN = r"[A-Za-z0-9_.-]{1,64}"
+
+
+def mqtt_sensor_settings(topic: str, log_interval_s: int = 60, legacy_topic: str = "",
+                         node_fields: Optional[Dict[str, dict]] = None) -> Dict[str, dict]:
+    """
+    The standard settings of an MQTT sensor node plugin (see MqttSensorPlugin).
+
+    topic         where the nodes publish. A '+' level is the node's name, e.g.
+                  "atmino/+/sensor_out": every node is found on its own. Without '+', the
+                  plugin has a single node named after the plugin.
+    legacy_topic  topic of older firmware without the node's name (e.g. "atmino/sensor_out"):
+                  read as the node named after the plugin, so its data continues under the same
+                  device id. Empty: not used.
+    node_fields   extra per-node settings (e.g. a tank's dimensions), shown as columns of the
+                  Nodes table next to the id and name.
+    """
+    fields = {
+        "id": {"type": "string", "allow_empty": False, "label": "Node", "pattern": NODE_ID_PATTERN,
+               "pattern_hint": "the node's hostname: letters, digits, '-', '_' and '.'"},
+        "name": {"type": "string", "default": "", "label": "Name", "placeholder": "e.g. Room 1"},
+    }
+    fields.update(node_fields or {})
     return {
+        "nodes": {"type": "list", "key": "id", "default": [], "live": True, "group": "Nodes",
+                  "fields": fields,
+                  "description": "one row per node. A node is added by itself when it first "
+                                 "publishes (see below); the name is shown on the page. Remove a "
+                                 "row to forget a node (it is added again if it publishes again)"},
+        "auto_add": {"type": "bool", "default": True, "live": True, "group": "Nodes",
+                     "label": "Add new nodes automatically",
+                     "description": "off: messages from nodes not in the list are ignored"},
         "topic": {"type": "string", "default": topic, "allow_empty": False, "group": "MQTT",
-                  "description": "topic the node publishes its JSON readings on"},
+                  "description": "topic the nodes publish their JSON readings on; '+' stands "
+                                 "for the node's name (its hostname)"},
+        "legacy_topic": {"type": "string", "default": legacy_topic, "group": "MQTT",
+                         "label": "Topic of older firmware",
+                         "description": "firmware that doesn't put its hostname in the topic "
+                                        "publishes here; read as one node named after this plugin "
+                                        "(empty: not used)"},
         "log_interval_s": {"type": "int", "default": log_interval_s, "min": 0, "max": 86400,
                            "unit": "s", "live": True, "group": "Logging",
-                           "description": "store a reading in the database at most this often "
-                                          "(0 = every message)"},
+                           "description": "store a reading of each node in the database at most "
+                                          "this often (0 = every message)"},
         "stale_after_s": {"type": "int", "default": 30, "min": 2, "max": 3600, "unit": "s",
                           "live": True, "group": "Logging",
-                          "description": "warn when no message has arrived for this long"},
+                          "description": "warn when a node has sent nothing for this long"},
     }
+
+
+def migrate_mqtt_sensor_settings(stored: Dict[str, Any], spec: Dict[str, dict]) -> Dict[str, Any]:
+    """For plugins written before nodes had names in their topics: a stored ``topic`` equal to
+    the legacy topic (the old default) is dropped, so the new pattern applies and the old topic
+    is still read as the legacy node."""
+    legacy = spec.get("legacy_topic", {}).get("default")
+    if legacy and stored.get("topic") == legacy:
+        stored.pop("topic")
+    return stored
+
+
+@dataclass
+class _Node:
+    id: str
+    latest: Optional[dict] = None           # {"values": {...}, "time": unix, "topic": ...}
+    received: int = 0
+    last_logged: float = 0.0
 
 
 class MqttSensorPlugin(Plugin):
     """
     Base for sensor nodes that publish JSON readings over MQTT (atmino, nutrino, or your own
-    pico_captive_connect firmware). Subclasses set:
+    pico_captive_connect firmware). One plugin serves any number of nodes of its kind; each node
+    is told apart by a level of its topic (``atmino/<hostname>/sensor_out``). Subclasses set:
 
         kind     the reading kind stored in the database, e.g. "environment"
         fields   {json_key: {"label": "CO2", "unit": "ppm", "digits": 0}} for display
                  (keys not listed are still stored)
 
-    and use mqtt_sensor_settings() in their definition. You get: subscription, the latest
-    values on the page (event "plugin.<name>.data"), throttled logging into the database, a
-    stale-data warning, and a capture provider with the latest values.
+    and use mqtt_sensor_settings() in their definition. You get, per node: the latest values on
+    the page (event "plugin.<name>.data", with "node"), throttled logging into the database
+    (device_id = the node's id), a stale-data warning, and a capture provider with the latest
+    values (named "<plugin>.<node>", or "<plugin>" for the node named after the plugin).
+    New nodes are added to the ``nodes`` setting the first time they publish.
+
+    Override ``process(node_id, payload)`` to add derived values to a message before it is shown
+    and stored (nutrino adds the tank level).
     """
 
     kind = "sensor"
@@ -538,56 +623,171 @@ class MqttSensorPlugin(Plugin):
 
     def __init__(self, ctx: Context):
         super().__init__(ctx)
-        self.latest: Optional[dict] = None          # {"values": {...}, "time": unix, "topic": ...}
-        self.received = 0
-        self._last_logged = 0.0
+        self.nodes: Dict[str, _Node] = {}
+        self._lock = threading.Lock()
+        self._providers: Dict[str, str] = {}       # node id -> capture provider name
+        self._to_add: List[str] = []
+        self._ignored: set = set()
 
+    # -------------------------------------------------------------- lifecycle
     def start(self) -> None:
-        self.ctx.mqtt.subscribe(self.ctx.settings["topic"], self._on_message)
-        self.ctx.register_capture_provider(self._capture, timeout=5)
+        s = self.ctx.settings
+        self.ctx.mqtt.subscribe(s["topic"], self._on_message)
+        if s.get("legacy_topic") and s["legacy_topic"] != s["topic"]:
+            self.ctx.mqtt.subscribe(s["legacy_topic"], self._on_message)
+        self._sync_nodes()
+        self.ctx.every(2, self._add_new_nodes, "nodes")
+
+    def settings_changed(self, names: List[str]) -> None:
+        if "nodes" in names or "auto_add" in names:
+            self._ignored.clear()
+            self._sync_nodes()
+
+    def _sync_nodes(self) -> None:
+        """Make the node table and capture providers match the ``nodes`` setting."""
+        wanted = [n["id"] for n in self.ctx.settings["nodes"]]
+        with self._lock:
+            for nid in wanted:
+                self.nodes.setdefault(nid, _Node(nid))
+            for nid in [n for n in self.nodes if n not in wanted]:
+                del self.nodes[nid]
+        for nid in [n for n in self._providers if n not in wanted]:
+            self.ctx.unregister_capture_provider(self._providers.pop(nid))
+        for nid in wanted:
+            if nid not in self._providers:
+                name = self.ctx.name if nid == self.ctx.name else f"{self.ctx.name}.{nid}"
+                self.ctx.register_capture_provider(lambda req, nid=nid: self._capture(nid, req),
+                                                   name=name, timeout=5)
+                self._providers[nid] = name
+
+    def _add_new_nodes(self) -> None:
+        with self._lock:
+            new, self._to_add = self._to_add, []
+        if not new:
+            return
+        nodes = self.ctx.settings["nodes"]
+        known = {n["id"] for n in nodes}
+        add = [nid for nid in dict.fromkeys(new) if nid not in known]
+        if add:
+            self.ctx.log.info("new node%s: %s", "s" if len(add) > 1 else "", ", ".join(add))
+            self.ctx.update_settings({"nodes": nodes + [{"id": nid} for nid in add]})
+
+    # -------------------------------------------------------------- messages
+    def node_id(self, topic: str) -> Optional[str]:
+        """The node a message came from: the topic level at the setting's '+', or the plugin's
+        name for the legacy topic / a topic without '+'."""
+        s = self.ctx.settings
+        pattern = s["topic"]
+        if topic == s.get("legacy_topic") or "+" not in pattern.split("/"):
+            return self.ctx.name
+        levels, plevels = topic.split("/"), pattern.split("/")
+        i = plevels.index("+")
+        return levels[i] if i < len(levels) else None
+
+    def process(self, node_id: str, payload: dict) -> dict:
+        """Add derived values to a message (override). Return the payload."""
+        return payload
 
     def _on_message(self, topic: str, payload: Any) -> None:
         if not isinstance(payload, dict):
             self.ctx.log.debug("ignored non-JSON message on %s: %r", topic, payload)
             return
+        nid = self.node_id(topic)
+        if not nid or not re.fullmatch(NODE_ID_PATTERN, nid):
+            if nid not in self._ignored:
+                self._ignored.add(nid)
+                self.ctx.log.warning("ignored messages on %s: %r is not a usable node name", topic, nid)
+            return
         now = time.time()
-        self.received += 1
-        self.latest = {"values": payload, "time": now, "topic": topic}
-        self.ctx.emit("data", self.latest)
-        interval = self.ctx.settings["log_interval_s"]
-        if now - self._last_logged >= interval:
-            self._last_logged = now
+        with self._lock:
+            node = self.nodes.get(nid)
+            if node is None:
+                if not self.ctx.settings["auto_add"]:
+                    if nid not in self._ignored:
+                        self._ignored.add(nid)
+                        self.ctx.log.info("ignored node %s (not in the list, and new nodes aren't added)", nid)
+                    return
+                node = self.nodes[nid] = _Node(nid)
+                self._to_add.append(nid)
+            payload = self.process(nid, payload)
+            node.received += 1
+            node.latest = {"values": payload, "time": now, "topic": topic}
+            log_it = now - node.last_logged >= self.ctx.settings["log_interval_s"]
+            if log_it:
+                node.last_logged = now
+        self.ctx.emit("data", {"node": nid, **node.latest})
+        if log_it:
             try:
-                self.ctx.record(self.kind, payload)
+                self.ctx.record(self.kind, payload, device_id=nid)
             except Exception:
-                self.ctx.log.exception("could not store reading")
+                self.ctx.log.exception("could not store reading of %s", nid)
 
-    def age(self) -> Optional[float]:
-        return None if self.latest is None else time.time() - self.latest["time"]
+    # -------------------------------------------------------------- reading state
+    def node_age(self, nid: str) -> Optional[float]:
+        node = self.nodes.get(nid)
+        return None if node is None or node.latest is None else time.time() - node.latest["time"]
 
-    def _capture(self, request) -> dict:
-        if self.latest is None:
+    @property
+    def latest(self) -> Optional[dict]:
+        """The newest message of any node (for single-node code)."""
+        msgs = [n.latest for n in list(self.nodes.values()) if n.latest]
+        return max(msgs, key=lambda m: m["time"]) if msgs else None
+
+    def node_names(self) -> Dict[str, str]:
+        return {n["id"]: n.get("name") or n["id"] for n in self.ctx.settings["nodes"]}
+
+    def _capture(self, nid: str, request) -> dict:
+        node = self.nodes.get(nid)
+        if node is None or node.latest is None:
             raise RuntimeError("no reading received yet")
-        age = self.age()
+        age = time.time() - node.latest["time"]
         if age > self.ctx.settings["stale_after_s"]:
             raise RuntimeError(f"latest reading is {age:.0f} s old")
-        return {"kind": self.kind, "values": self.latest["values"], "age_s": round(age, 2)}
+        return {"kind": self.kind, "node": nid, "values": node.latest["values"], "age_s": round(age, 2)}
+
+    # -------------------------------------------------------------- status
+    def node_status(self, nid: str, name: str) -> dict:
+        """One node's part of status(); subclasses may add keys."""
+        node = self.nodes.get(nid) or _Node(nid)
+        age = self.node_age(nid)
+        if node.latest is None:
+            state = "waiting"
+        else:
+            state = "stale" if age > self.ctx.settings["stale_after_s"] else "receiving"
+        return {"id": nid, "name": name, "state": state, "latest": node.latest,
+                "received": node.received, "age_s": age}
 
     def status(self) -> dict:
-        warnings = []
+        s = self.ctx.settings
+        names = self.node_names()
+        nodes = [self.node_status(nid, name) for nid, name in names.items()]
+        warnings = [f"{n['name']}: no data for {n['age_s']:.0f} s: is the node powered and on Wi-Fi?"
+                    for n in nodes if n["state"] == "stale"]
+        receiving = [n for n in nodes if n["state"] == "receiving"]
         if not self.ctx.mqtt.connected:
             state, summary = "waiting", "MQTT broker not connected"
-        elif self.latest is None:
-            state, summary = "waiting", f"no message yet on {self.ctx.settings['topic']}"
+        elif not nodes:
+            state, summary = "waiting", f"no node yet on {s['topic']}"
+        elif len(nodes) == 1:
+            n = nodes[0]
+            state = n["state"]
+            summary = (self.summary(n["latest"]["values"]) if n["state"] == "receiving"
+                       else f"{n['name']}: no message yet" if n["latest"] is None else f"{n['name']}: stale")
         else:
-            age = self.age()
-            state = "stale" if age > self.ctx.settings["stale_after_s"] else "receiving"
-            if state == "stale":
-                warnings.append(f"no data for {age:.0f} s: is the node powered and on Wi-Fi?")
-            summary = self.summary(self.latest["values"])
-        return {"state": state, "summary": summary, "warnings": warnings,
-                "latest": self.latest, "fields": self.fields, "received": self.received,
-                "age_s": self.age()}
+            if len(receiving) == len(nodes):
+                state = "receiving"
+            elif all(n["latest"] is None for n in nodes):
+                state = "waiting"
+            else:
+                state = "stale"
+            summary = f"{len(receiving)}/{len(nodes)} nodes receiving"
+        first = nodes[0] if nodes else None
+        return {"state": state, "summary": summary, "warnings": warnings, "fields": self.fields,
+                "nodes": nodes,
+                # single-node view (older panels): the first node
+                "latest": first["latest"] if first else None,
+                "received": first["received"] if first else 0,
+                "age_s": first["age_s"] if first else None}
 
     def summary(self, values: dict) -> str:
         parts = []

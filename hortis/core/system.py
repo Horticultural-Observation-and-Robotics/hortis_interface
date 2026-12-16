@@ -31,18 +31,37 @@ SYSTEM_SPEC: Dict[str, dict] = {
                   "description": "shown in the page title, useful with several platforms"},
     "active_experiment": {"type": "string", "default": "", "group": "General", "hidden": True,
                           "description": "set from the Data page"},
-    "mqtt_host": {"type": "string", "default": "", "group": "MQTT broker",
+    "mqtt_host": {"type": "string", "default": "", "group": "MQTT broker", "label": "Broker address",
                   "placeholder": "192.168.1.20 (empty = MQTT off)",
                   "description": "the broker the sensor nodes publish to"},
-    "mqtt_port": {"type": "int", "default": 1883, "min": 1, "max": 65535, "group": "MQTT broker"},
-    "mqtt_username": {"type": "string", "default": "", "group": "MQTT broker"},
+    "mqtt_port": {"type": "int", "default": 1883, "min": 1, "max": 65535, "group": "MQTT broker", "label": "Port"},
+    "mqtt_username": {"type": "string", "default": "", "group": "MQTT broker", "label": "Username"},
     "mqtt_tls": {"type": "bool", "default": False, "group": "MQTT broker", "label": "Use TLS"},
     "switch_poll_s": {"type": "int", "default": 15, "min": 2, "max": 600, "unit": "s",
                       "group": "Switches", "label": "Read switch states every",
                       "description": "how often the real state of each switch is checked"},
+    "disk_warn_gb": {"type": "float", "default": 10.0, "min": 0.5, "max": 10000, "unit": "GB",
+                     "group": "Storage", "label": "Warn below",
+                     "description": "show a warning on every page when the data drive has less free space "
+                                    "than this. Recording never stops because of it."},
+    "disk_critical_gb": {"type": "float", "default": 2.0, "min": 0.1, "max": 10000, "unit": "GB",
+                         "group": "Storage", "label": "Critical below",
+                         "description": "the warning turns red: free space now, or recording will fail when "
+                                        "the drive is full"},
+    "backup_enabled": {"type": "bool", "default": True, "group": "Database backups",
+                       "label": "Back up the database every day"},
+    "backup_time": {"type": "string", "default": "03:15", "group": "Database backups", "label": "At",
+                    "pattern": r"([01]\d|2[0-3]):[0-5]\d", "pattern_hint": "a time like 03:15"},
+    "backup_keep": {"type": "int", "default": 7, "min": 1, "max": 365, "group": "Database backups",
+                    "label": "Keep", "unit": "daily backups",
+                    "description": "older daily backups are deleted; manual ones stay until you delete them"},
+    "backup_dir": {"type": "string", "default": "", "group": "Database backups", "label": "Folder",
+                   "placeholder": "empty: <data folder>/backups",
+                   "description": "another drive (e.g. /media/pi/backup) also protects against a dead "
+                                  "data drive"},
 }
 SYSTEM_SECRETS: Dict[str, dict] = {
-    "mqtt_password": {"type": "string", "default": "", "group": "MQTT broker", "label": "MQTT password"},
+    "mqtt_password": {"type": "string", "default": "", "group": "MQTT broker", "label": "Password"},
 }
 
 
@@ -78,6 +97,7 @@ class SystemSettings:
     def public(self) -> dict:
         return {"settings": dict(self.values),
                 "settings_spec": {k: v for k, v in SYSTEM_SPEC.items() if not v.get("hidden")},
+                "settings_order": [k for k, v in SYSTEM_SPEC.items() if not v.get("hidden")],
                 "secrets_spec": SYSTEM_SECRETS,
                 "secrets_set": {k: bool(v) for k, v in self.secrets.items()}}
 

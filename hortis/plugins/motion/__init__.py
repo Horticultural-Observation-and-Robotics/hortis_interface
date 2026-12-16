@@ -11,6 +11,8 @@ What it does
 - Scan routines: visit a list of waypoints and run a capture event at each one (sensors,
   camera, pose: everything registered with the capture service), on a daily trigger schedule
   and/or on demand. Optionally switches lights on for imaging and restores them afterwards.
+- Writes a logbook entry (source "system") for each alarm: an E-STOP (from HORTIS or the
+  board), a limit switch, a failed homing, and the controller's watchdog stopping a move.
 - Publishes the pose ~5 times a second (``plugin.motion.pose``), logs it as ``pose`` readings
   while it changes, and adds it to every capture event.
 
@@ -73,6 +75,7 @@ class MotionPlugin(Plugin):
         self._routine_check = datetime.now()
         self._last_logged_pose = None
         self._last_logged_time = 0.0
+        self._estop_pressed = 0.0         # when the E-STOP button in HORTIS was last pressed
 
     # ================================================================== lifecycle
     def start(self) -> None:
@@ -150,6 +153,41 @@ class MotionPlugin(Plugin):
         self.ctx.emit("event", entry, remember=False)
         if event.code.name in ("ALARM_RAISED", "WATCHDOG_STOP", "SETPOINT_REJECTED"):
             self.ctx.log.warning("controller: %s", event.describe())
+        text = self.alarm_text(event)
+        if text:
+            run = self.last_run
+            if run and run.get("state") == "running" and run.get("run_id"):
+                text += f" During routine run {run['run_id']}."
+            self.ctx.logbook_entry(text, subject="motion")
+
+    def alarm_text(self, event) -> Optional[str]:
+        """A logbook sentence for a controller event worth recording, else None."""
+        code = event.code.name
+        joint = None
+        if event.joint is not None:
+            try:
+                joint = self.ctl.joint_names[event.joint]
+            except Exception:
+                joint = f"joint {event.joint}"
+        if code == "ALARM_RAISED":
+            try:
+                from kiichigo.protocol import AlarmCode
+                alarm = AlarmCode(int(event.value)).name
+            except Exception:
+                alarm = str(event.value)
+            if alarm == "ESTOP":
+                if time.time() - self._estop_pressed < 5:
+                    return "E-STOP pressed in HORTIS: the motion platform stopped and is in alarm."
+                return "E-STOP: the motion platform stopped and is in alarm (emergency stop on the controller)."
+            if alarm == "LIMIT_SWITCH":
+                return f"Motion alarm: limit switch hit{f' on {joint}' if joint else ''}; the platform stopped."
+            if alarm == "HOMING_FAILED":
+                return f"Motion alarm: homing failed{f' on {joint}' if joint else ''}."
+            return f"Motion alarm: {alarm}."
+        if code == "WATCHDOG_STOP":
+            return ("The motion controller stopped a move by itself: HORTIS stopped sending setpoints "
+                    "(the connection or the server stalled).")
+        return None
 
     def require(self):
         ctl = self.ctl
@@ -446,6 +484,7 @@ class MotionPlugin(Plugin):
         @routes.route("/estop", methods=["POST"])
         def estop():
             self._abort.set()
+            self._estop_pressed = time.time()
             return act(lambda: self.require().estop())
 
         @routes.route("/clear_alarm", methods=["POST"])

@@ -125,6 +125,10 @@ fi
 
 # ------------------------------------------------------------------ 2. python environment
 say "Python environment (venv/)"
+# python-kasa (Kasa plugin) and current releases of the other packages need 3.11: Raspberry Pi OS
+# Bookworm or later. See docs/INSTALL.md -> Supported platforms.
+python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))' \
+    || die "HORTIS needs Python 3.11 or newer; this system has $(python3 -V 2>&1). Use Raspberry Pi OS Bookworm (Debian 12) or later."
 if [ ! -x "$REPO/venv/bin/python" ]; then
     as_user python3 -m venv venv
     echo "created venv/"
@@ -273,7 +277,8 @@ Open HORTIS:  http://${IP:-<pi-address>}$URL_PORT    (or http://$HOST.local$URL_
 The service starts on boot. Useful commands:
   journalctl -u $SERVICE -f                     follow the log
   sudo systemctl restart $SERVICE               restart
-  git pull && sudo bash scripts/install.sh      update HORTIS (and pull kiichigo)
+  git fetch --tags && git checkout <vX.Y.Z> && sudo bash scripts/install.sh
+                                                update HORTIS to a release (docs/INSTALL.md, Updating)
 
 Coming from chip_interface?  venv/bin/python scripts/migrate_chip_config.py ~/repo/chip_interface/config
 EOF

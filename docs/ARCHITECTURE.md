@@ -137,7 +137,8 @@ result in `capture_items`, and sets the status (`ok`, `partial`, `failed`). One 
 time (a lock). Providers that save files get `request.image_dir` and record each file with
 `request.add_image(...)`.
 
-Built-in providers: `switches` (core), `atmino`, `nutrino`, `motion` (pose), `camera.<key>`
+Built-in providers: `switches` (core), `atmino.<node>`, `nutrino.<node>` (one per sensor node;
+just `atmino` / `nutrino` for a node on older firmware), `motion` (pose), `camera.<key>`
 per campi server.
 
 ### Database (`core/database.py`)
@@ -147,10 +148,40 @@ method and readers never block writers. JSON payloads are stored as text; NaN be
 Times are UTC ISO strings. `rows_after(table, id)` + `sync_state` give incremental reads for
 cloud sync. Schema: see [Data model](#data-model).
 
+### Health monitor and backups (`core/health.py`, `core/backups.py`)
+
+`HealthMonitor` runs every minute (and at once when plugins or cloud sync settings change):
+free space on the data drive against `disk_warn_gb` / `disk_critical_gb`, a heartbeat write,
+`PRAGMA quick_check` at start-up and daily, a recreated or moved-aside database, backup
+failures. Issues go to the `health` event and `GET /api/health`; `hortis.drawHealth` in
+`hortis.js` draws them as the banner on every page. Nothing in the monitor ever stops
+recording: low disk only warns, and the advice depends on whether cloud sync with S3 is set up.
+
+`BackupService` copies the database daily (`backup_time`) with SQLite's online backup API into
+a `.part` file, renames it when complete, checks it, and keeps the newest `backup_keep` daily
+copies. `Database` calls it (`before_migrate`) before upgrading an existing file's schema.
+
+`Database` also heals two failures: a file deleted while running is recreated on the next call
+(stale `-wal`/`-shm` files are removed first, they belong to the deleted database), and a file
+that can't be opened at start-up is renamed `hortis.db.damaged-<time>` and replaced. Both are
+reported by the monitor.
+
 ### Experiments (`core/experiments.py`)
 
 The active experiment id lives in system settings. Records are tagged at write time by asking
 `experiments.active_id()`, so switching experiments restarts nothing.
+
+### Logbook (`core/logbook.py`)
+
+`LogbookService` validates and stores entries (what people did and saw, and system events), keeps
+the version before each edit in the entry's `history`, hides rather than deletes, and stores
+photos under `data/logbook/<day>/`. Photo files are written before the entry: if one fails (too
+large, empty), nothing is kept. `system(text, subject)` is for HORTIS's own entries: it never
+raises (whatever reports to it must keep working) and drops the same text within 10 minutes.
+Writers: the health monitor (disk, database issues when they appear or get worse), and plugins
+through `ctx.logbook_entry()` (the motion plugin's E-STOP and alarms). Every change bumps the
+entry's `seq` (a table-wide change counter), which cloud sync follows to re-send edited
+entries.
 
 ### MQTT hub (`core/mqtt.py`)
 
@@ -172,8 +203,8 @@ See [PLUGINS.md](PLUGINS.md) for the API. Built-in plugins worth reading as exam
 | Plugin | Shows how to |
 |---|---|
 | `virtual_switches` | provide switches (the smallest plugin) |
-| `atmino` | build on `MqttSensorPlugin`: a sensor node in 20 lines |
-| `nutrino` | extend `MqttSensorPlugin` with commands, routes and a panel |
+| `atmino` | build on `MqttSensorPlugin`: any number of sensor nodes in 20 lines |
+| `nutrino` | extend `MqttSensorPlugin` with per-node commands, settings, routes and a panel |
 | `kasa` | wrap an asyncio library: one event loop thread for the plugin's lifetime |
 | `camera` | a capture provider that saves files; several devices from one `list` setting |
 | `motion` | a stateful device with a reconnect watchdog, background jobs, a scheduled routine, a full page |
@@ -225,6 +256,8 @@ pyserial, paho and asyncio behave normally.
 | `plugin-status` | plugin manager | 2 s |
 | `capture` pool (8) | capture | per capture |
 | `install-<plugin>` | installer | per install job |
+| `health` | health monitor | 60 s |
+| `backups` | backup service | 30 s (runs the daily backup at its time) |
 | paho network loop | mqtt | continuous |
 | `<plugin>:<name>` | each plugin via `ctx.every` / `ctx.spawn` | plugin-defined |
 | `kiichigo-reader` | kiichigo.Controller | continuous |
@@ -233,6 +266,9 @@ MQTT callbacks run on the paho thread: keep them short (store, emit, maybe inser
 
 ## Data model
 
+What each column holds, payload formats, image files and the sync/archive flow, with
+analysis examples: [DATA.md](DATA.md).
+
 ```
 experiments (experiment_id PK, name, description, crop, start_time, end_time, notes, created_at)
 readings       (id, time, experiment_id, source, device_id, kind, payload JSON)
@@ -240,12 +276,18 @@ switch_events  (id, time, experiment_id, switch_id, state 0/1/NULL, source, deta
 capture_events (id, capture_id UNIQUE, time, experiment_id, trigger, run_id, location JSON, status, notes)
 capture_items  (id, capture_id → capture_events, provider, ok, payload JSON, error)
 images         (id, capture_id → capture_events, time, experiment_id, camera_id, stream,
-                file_path (relative to the data dir), size_bytes, meta JSON)
+                file_path (relative to the data dir), size_bytes, meta JSON,
+                s3_key (s3://bucket/key once uploaded), archived_at (local file removed))
+logbook        (id, time, created_at, updated_at, experiment_id, category, text, author, subject,
+                capture_id, source person/system, deleted_at, history JSON, seq, influx_sent JSON)
+logbook_photos (id, entry_id → logbook, time, file_path, size_bytes, content_type, original_name,
+                removed_at, s3_key)
 sync_state     (target, tbl, last_id, updated_at)
-meta           (key, value)       schema_version
+meta           (key, value)       schema_version (3), heartbeat
 ```
 
 Reading kinds in use: `environment` (atmino), `nutrient_solution` (nutrino), `pose` (motion).
+`device_id` tells nodes of one kind apart: the node's hostname for atmino and nutrino.
 `switch_events.source`: `startup`, `manual`, `schedule`, `override`, `external`, `mode`,
 `plugin:<name>`.
 
@@ -293,6 +335,6 @@ service's error type for expected failures (they're mapped to 400/404/409).
 
 **Add a switch type.** A plugin with a `Switch` subclass (see `virtual_switches`).
 
-**Change the database schema.** Add the change to `SCHEMA` (idempotent `CREATE ... IF NOT
-EXISTS`), bump `SCHEMA_VERSION`, and add a migration step in `Database.__init__` for existing
-files.
+**Change the database schema.** Change `SCHEMA` (used for new files), bump `SCHEMA_VERSION`,
+and add the SQL that upgrades existing files to `MIGRATIONS[new_version]`. Existing files are
+backed up (`…-before-vN.db`) before the upgrade runs.

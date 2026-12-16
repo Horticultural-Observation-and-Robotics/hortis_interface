@@ -39,7 +39,7 @@ the new ones, and how to move a running platform across.
 | `kasa_plug.py` + `platform_control.py` (scheduler calling the kasa plugin over HTTP) | `kasa` plugin provides switches; the core switch service does schedules, overrides, polling, logging |
 | `ControlScheduler` (per-plug threads, 30 s loop) | `SwitchService` engine (1 s tick, shared I/O pool) |
 | one `mqttBridge` per device, broker settings repeated per plugin | one `MqttHub`; broker in Settings → System |
-| `atmino.py`, `nutrino.py` (copy-paste of each other) | `MqttSensorPlugin` base; `atmino` is 20 lines, `nutrino` adds calibration |
+| `atmino.py`, `nutrino.py` (copy-paste of each other), one node each | `MqttSensorPlugin` base, any number of nodes per plugin (topic `atmino/<hostname>/sensor_out`); `atmino` is 20 lines, `nutrino` adds calibration |
 | `spatial.py` + `gantry_planner.py` + text serial protocol | `motion` plugin on `kiichigo.Controller` (binary protocol, firmware-side limits and homing) |
 | `routine_coordinator.RoutineHandler` | `schedule.expand_triggers` / `due_trigger` + the motion plugin's scheduler (same `"06:00-21:00;60"` format) |
 | `capture_registry` (global dict of callbacks) + capture logging inside `spatial.py` | `CaptureService`: parallel providers with timeouts, stored as capture events + items + images |
