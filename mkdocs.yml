@@ -26,7 +26,7 @@ not_in_nav: |
 theme:
   name: material
   logo: assets/logo.svg
-  favicon: assets/favicon.svg
+  favicon: assets/favicon.ico
   font: false                       # the fonts come from docs/assets/fonts (stylesheets/hortis.css)
   palette:
     - media: "(prefers-color-scheme: light)"

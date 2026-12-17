@@ -1,5 +1,11 @@
 # Changes
 
+## Unreleased
+
+- **A new icon** (the leaf in braces) in the browser tab, for the web page and the documentation
+  site: `hortis/web/static/img/` (`favicon.ico` with 16, 32 and 48 px, `icon-192.png`, and
+  `apple-touch-icon.png` for a phone's home screen).
+
 ## 1.0.0 (2026-12-16)
 
 First stable release. Supported platforms: Raspberry Pi OS Bookworm or later, 64-bit, Python 3.11+
