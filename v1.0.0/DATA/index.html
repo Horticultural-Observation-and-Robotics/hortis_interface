@@ -1,0 +1,4158 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Horticulture Observation and Robotics Testbed for Intelligent Systems — the platform interface">
+      
+      
+      
+        <link rel="canonical" href="https://horticultural-observation-and-robotics.github.io/hortis_interface/v1.0.0/DATA/">
+      
+      
+        <link rel="prev" href="../API/">
+      
+      
+        <link rel="next" href="../ARCHITECTURE/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/favicon.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Data reference - HORTIS</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/hortis.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#data-experiments-records-files-and-syncing" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="HORTIS" class="md-header__button md-logo" aria-label="HORTIS" data-md-component="logo">
+      
+  <img src="../assets/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            HORTIS
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Data reference
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Horticultural-Observation-and-Robotics/hortis_interface" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    hortis_interface
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../getting-started/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Getting started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../guide/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  User guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../hardware/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Hardware
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../plugins/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Plugins
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../developers/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Developers
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../changelog/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Changelog
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../ROADMAP/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Roadmap
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="HORTIS" class="md-nav__button md-logo" aria-label="HORTIS" data-md-component="logo">
+      
+  <img src="../assets/logo.svg" alt="logo">
+
+    </a>
+    HORTIS
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Horticultural-Observation-and-Robotics/hortis_interface" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    hortis_interface
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../getting-started/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/platforms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Supported platforms
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/first-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    First setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/updating/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Updating
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../guide/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User guide
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    User guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/dashboard/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The dashboard
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/switches/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Switches and schedules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/sensors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sensor nodes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/motion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Motion platform
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/cameras/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cameras
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/experiments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Experiments and captures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/logbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Logbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/cloud-sync/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cloud sync and archiving
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Storage and backups
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../hardware/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hardware
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Hardware
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hardware/atmino/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atmino environment node
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hardware/nutrino/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nutrino nutrient node
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hardware/gantry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Motion platform (kiichigo)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hardware/cameras/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cameras (campi)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hardware/plugs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Smart plugs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hardware/mqtt-broker/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MQTT broker
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../plugins/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plugins
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Plugins
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plugins/kasa/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kasa smart plugs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plugins/virtual_switches/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Virtual switches
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plugins/atmino/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atmino environment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plugins/nutrino/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nutrino nutrient tank
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plugins/motion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Motion platform
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plugins/camera/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cameras (campi)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plugins/cloud_sync/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cloud sync
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../developers/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developers
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developers
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PLUGINS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing plugins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../API/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HTTP API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data reference
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-short-version" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The short version
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-data-lives" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where data lives
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#experiments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Experiments
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-gets-recorded" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What gets recorded
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="What gets recorded">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#continuously" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Continuously
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#at-capture-events" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        At capture events
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#times-and-ids" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Times and ids
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#database-tables" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Database tables
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Database tables">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#experiments_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        experiments
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#readings-all-time-series-in-one-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        readings: all time series in one table
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#switch_events" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        switch_events
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#capture_events-capture_items-images" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        capture_events, capture_items, images
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#logbook-logbook_photos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        logbook, logbook_photos
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sync_state-and-meta" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sync_state and meta
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#capture-events" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Capture events
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#image-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Image files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-logbook" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The logbook
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#getting-data-out" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Getting data out
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Getting data out">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#from-the-data-page" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From the Data page
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#over-http" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Over HTTP
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reading-the-live-file-directly" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading the live file directly
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#analysis-recipes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Analysis recipes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cloud-sync" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cloud sync
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Cloud sync">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#how-it-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How it works
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#influxdb-mapping" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        InfluxDB mapping
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#capture-events-in-influxdb" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Capture events in InfluxDB
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#logbook-in-influxdb" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Logbook in InfluxDB
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s3-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S3 layout
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#credentials" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Credentials
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#archiving-images" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Archiving images
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#backups-and-safety" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Backups and safety
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-much-space-it-takes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How much space it takes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#life-of-a-record" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Life of a record
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ARCHITECTURE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../MIGRATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Moving from chip_interface
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../developers/releasing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Releasing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ROADMAP/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-short-version" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The short version
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-data-lives" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where data lives
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#experiments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Experiments
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-gets-recorded" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What gets recorded
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="What gets recorded">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#continuously" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Continuously
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#at-capture-events" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        At capture events
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#times-and-ids" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Times and ids
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#database-tables" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Database tables
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Database tables">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#experiments_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        experiments
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#readings-all-time-series-in-one-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        readings: all time series in one table
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#switch_events" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        switch_events
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#capture_events-capture_items-images" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        capture_events, capture_items, images
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#logbook-logbook_photos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        logbook, logbook_photos
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sync_state-and-meta" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sync_state and meta
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#capture-events" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Capture events
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#image-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Image files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-logbook" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The logbook
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#getting-data-out" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Getting data out
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Getting data out">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#from-the-data-page" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From the Data page
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#over-http" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Over HTTP
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reading-the-live-file-directly" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading the live file directly
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#analysis-recipes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Analysis recipes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cloud-sync" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cloud sync
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Cloud sync">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#how-it-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How it works
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#influxdb-mapping" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        InfluxDB mapping
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#capture-events-in-influxdb" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Capture events in InfluxDB
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#logbook-in-influxdb" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Logbook in InfluxDB
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s3-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S3 layout
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#credentials" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Credentials
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#archiving-images" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Archiving images
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#backups-and-safety" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Backups and safety
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-much-space-it-takes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How much space it takes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#life-of-a-record" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Life of a record
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/Horticultural-Observation-and-Robotics/hortis_interface/edit/main/docs/DATA.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="data-experiments-records-files-and-syncing">Data: experiments, records, files and syncing<a class="headerlink" href="#data-experiments-records-files-and-syncing" title="Permanent link">&para;</a></h1>
+<p>What HORTIS records, where it keeps it, what each record looks like, how to get it out, and how
+it reaches the cloud. For installing and the backup/restore steps, read
+<a href="../getting-started/install/">Install</a>; for the HTTP endpoints in full, <a href="../API/">API.md</a>; for how the code is
+organised, <a href="../ARCHITECTURE/">ARCHITECTURE.md</a>.</p>
+<p><strong>Contents:</strong> <a href="#the-short-version">The short version</a> · <a href="#where-data-lives">Where data lives</a> ·
+<a href="#experiments">Experiments</a> · <a href="#what-gets-recorded">What gets recorded</a> ·
+<a href="#times-and-ids">Times and ids</a> · <a href="#database-tables">Database tables</a> ·
+<a href="#capture-events">Capture events</a> · <a href="#image-files">Image files</a> · <a href="#the-logbook">The logbook</a> ·
+<a href="#getting-data-out">Getting data out</a> · <a href="#analysis-recipes">Analysis recipes</a> ·
+<a href="#cloud-sync">Cloud sync</a> · <a href="#archiving-images">Archiving images</a> ·
+<a href="#backups-and-safety">Backups and safety</a> · <a href="#how-much-space-it-takes">How much space it takes</a> ·
+<a href="#life-of-a-record">Life of a record</a> · <a href="#questions">Questions</a></p>
+<h2 id="the-short-version">The short version<a class="headerlink" href="#the-short-version" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Everything HORTIS records goes into <strong>one SQLite file</strong>, <code>data/hortis.db</code>, except image files,
+  which go under <code>data/images/</code>. The database stores each image's path.</li>
+<li>Every record is tagged with the <strong>experiment</strong> that was active when it was made. One database
+  holds all experiments, and you can export or archive each one on its own.</li>
+<li>There are two kinds of recording:</li>
+<li><strong>Continuous</strong> data: sensor readings and the motion platform's pose, at each plugin's log
+    interval, plus every switch change.</li>
+<li><strong>Capture events</strong>: one synchronised snapshot of the whole platform (switch states, the
+    latest sensor values, the pose, camera images), taken by the Capture button or a motion
+    routine.</li>
+<li>The <strong>logbook</strong> holds what people did and saw (dosing, repairs, plant health, failures), with
+  photos, plus notable system events (E-STOP, low disk). It sits next to the data, so a jump in a
+  graph can be read with its cause.</li>
+<li><strong>Cloud sync</strong> (optional plugin) copies readings, switch events, capture events and logbook
+  entries to InfluxDB, and images and logbook photos to Amazon S3. It works incrementally and picks up where it stopped after an outage.</li>
+<li>The local copy remains the source of truth. Local files are only removed by <strong>Archive images</strong>
+  (after the S3 copy is checked), by deleting a backup, or by you.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a> sensor nodes ──MQTT──▶ readings ─────────┐
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a> motion pose ─────────▶ readings ─────────┤
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a> switches ────────────▶ switch_events ────┤              ┌──▶ InfluxDB (readings, switches, captures)
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>                                          ├─▶ hortis.db ─┤
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a> Capture button ─┐                        │              └──▶ S3: database copies
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a> motion routine ─┴──▶ capture_events ─────┤
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>                      capture_items  ─────┤
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>                      images (rows) ──────┘
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>                      image files ──────────▶ data/images/ ───▶ S3: images (then Archive)
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a> daily ─────────────────────────────────────▶ data/backups/ (local database copies)
+</code></pre></div>
+<h2 id="where-data-lives">Where data lives<a class="headerlink" href="#where-data-lives" title="Permanent link">&para;</a></h2>
+<p>The data folder is <code>data/</code> in the repository by default. Set <code>HORTIS_DATA_DIR</code> to move it,
+for example to a USB drive on a Pi with a small SD card. Settings live separately in <code>config/</code>
+(<code>HORTIS_CONFIG_DIR</code>); see <a href="../getting-started/install/#where-files-go">Install → Where files go</a>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>data/
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>├── hortis.db                    the database: every record of every experiment
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>├── hortis.db-wal, hortis.db-shm SQLite's write-ahead log; part of the database, never delete
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>│                                them on their own while HORTIS runs
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>├── images/
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>│   ├── &lt;experiment&gt;/            one folder per experiment ("no_experiment" when none was active)
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>│   │   └── &lt;YYYYMMDD&gt;/          the day of the capture (local time)
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>│   │       └── &lt;capture_id&gt;/    one folder per capture event
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>│   │           ├── top_rgb.png
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>│   │           ├── top_depth.png
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>│   │           └── top_metadata.json
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>│   └── ...
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>├── logbook/
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>│   └── &lt;YYYYMMDD&gt;/              photos attached to logbook entries (the entry's local date)
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>├── backups/                     daily database copies (see Backups); folder set in Settings
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>│   ├── hortis-20261216-0315.db
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>│   └── hortis-20261216-1531-before-v2.db
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>├── &lt;plugin name&gt;/               files a plugin keeps for itself, if any
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>└── hortis.db.damaged-&lt;time&gt;     only if a database couldn't be opened at start-up (kept for you)
+</code></pre></div>
+<p>Image paths in the database are <strong>relative to the data folder</strong>
+(<code>images/LETTUCE003/20261216/20261216-140002-a1b2c3/top_rgb.png</code>). You can move or copy the
+whole data folder and nothing breaks.</p>
+<h2 id="experiments">Experiments<a class="headerlink" href="#experiments" title="Permanent link">&para;</a></h2>
+<p>An experiment is one grow trial. It has:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>experiment_id</code></td>
+<td>Short id you choose, e.g. <code>LETTUCE003</code>: 1–64 letters, digits, <code>_</code>, <code>-</code>, <code>.</code>, starting with a letter or digit. It is also a folder name, and it can't be changed later</td>
+</tr>
+<tr>
+<td><code>name</code>, <code>crop</code>, <code>description</code>, <code>notes</code></td>
+<td>Free text for you</td>
+</tr>
+<tr>
+<td><code>start_time</code></td>
+<td>When it started (defaults to when you created it)</td>
+</tr>
+<tr>
+<td><code>end_time</code></td>
+<td>Set when you press <strong>End</strong>; empty while it runs</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The active experiment.</strong> At most one experiment is active at a time. The header shows it on
+every page. It is kept in <code>config/system.json</code>, so it survives restarts. Each record is tagged
+with the experiment that was active <em>at the moment it was recorded</em>: a reading, a switch
+change, a capture event, an image. Switching takes effect immediately, and nothing restarts.</p>
+<ul>
+<li><strong>New experiment</strong> (Data page) creates one and can make it active.</li>
+<li><strong>Make active</strong> switches to an existing one. Use this to go back to an older experiment.</li>
+<li><strong>End</strong> sets its <code>end_time</code> and leaves no experiment active.</li>
+<li>With <strong>no active experiment</strong>, HORTIS keeps recording. Records get no experiment
+  (<code>experiment_id</code> is <code>NULL</code>) and images go to <code>images/no_experiment/</code>. The Data page lists
+  these separately ("recorded without an experiment").</li>
+</ul>
+<p>Ending an experiment doesn't stop sensors, switches or routines. It only changes the tag on
+new records. Records already stored keep their experiment; nothing moves them later.</p>
+<p>Some things don't belong to an experiment: plugin settings, switch schedules and waypoints
+live in <code>config/</code> and apply whatever experiment is active. If you want a record of the
+settings an experiment ran with, write it in the experiment's notes.</p>
+<h2 id="what-gets-recorded">What gets recorded<a class="headerlink" href="#what-gets-recorded" title="Permanent link">&para;</a></h2>
+<h3 id="continuously">Continuously<a class="headerlink" href="#continuously" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Table</th>
+<th><code>kind</code></th>
+<th><code>device_id</code></th>
+<th>How often</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>atmino nodes (MQTT <code>atmino/&lt;hostname&gt;/sensor_out</code>)</td>
+<td><code>readings</code></td>
+<td><code>environment</code></td>
+<td>the node's hostname, e.g. <code>atmino-room1</code></td>
+<td>per node, at most every <strong>Log interval</strong> (default 60 s; 0 = every message, about 1 per second)</td>
+</tr>
+<tr>
+<td>nutrino nodes (MQTT <code>nutrino/&lt;hostname&gt;/sensor_out</code>)</td>
+<td><code>readings</code></td>
+<td><code>nutrient_solution</code></td>
+<td>the node's hostname, e.g. <code>nutrino-tankA</code></td>
+<td>same, default 60 s</td>
+</tr>
+<tr>
+<td>motion platform</td>
+<td><code>readings</code></td>
+<td><code>pose</code></td>
+<td><code>motion</code></td>
+<td>at most every <strong>Log interval</strong> (default 10 s), and only when the position changed; 0 = not logged</td>
+</tr>
+<tr>
+<td>any switch (light, pump, ...)</td>
+<td><code>switch_events</code></td>
+<td></td>
+<td></td>
+<td>on every change, with why it changed</td>
+</tr>
+<tr>
+<td>a node on older firmware (<code>atmino/sensor_out</code>, <code>nutrino/sensor_out</code>)</td>
+<td><code>readings</code></td>
+<td>as above</td>
+<td><code>atmino</code> / <code>nutrino</code></td>
+<td>as above</td>
+</tr>
+<tr>
+<td>your own sensor plugin</td>
+<td><code>readings</code></td>
+<td>what the plugin sets</td>
+<td>the node, or the plugin name</td>
+<td>its own setting</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Several nodes of one kind.</strong> Readings of all atminos share the kind <code>environment</code>; <code>device_id</code>
+says which node each came from. It is the node's <strong>hostname</strong>, set on the node's configuration
+page, so choose hostnames that say where the node is (<code>atmino-room1</code>, <code>nutrino-tankA</code>): that
+name is what the database, the CSV files and InfluxDB carry. The display name you give a node in
+the plugin's settings is only shown on the page. Renaming a node's hostname later starts a new
+device id; older rows keep the old one.</p>
+<p>The page shows live values all the time. The log interval only controls how often a value is
+<em>stored</em>. A sensor node that stops sending produces no rows (the plugin shows a "stale"
+warning); HORTIS never fills gaps with repeated values.</p>
+<h3 id="at-capture-events">At capture events<a class="headerlink" href="#at-capture-events" title="Permanent link">&para;</a></h3>
+<p>A capture event asks every <strong>capture provider</strong> for its data at the same moment, in parallel,
+and stores the answers together:</p>
+<table>
+<thead>
+<tr>
+<th>Provider</th>
+<th>What it stores</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>switches</code> (always there)</td>
+<td>the state of every switch: <code>{"grow_light": true, "pump": false, "fan": null}</code> (<code>null</code> = not reachable)</td>
+</tr>
+<tr>
+<td><code>atmino.&lt;node&gt;</code>, <code>nutrino.&lt;node&gt;</code></td>
+<td>one per node in the plugin's Nodes list (just <code>atmino</code> / <code>nutrino</code> for a node on older firmware): its latest values and their age, <code>{"kind": "environment", "node": "atmino-room1", "values": {...}, "age_s": 0.42}</code>. Fails if the node hasn't published yet, or its latest message is older than <strong>Stale after</strong></td>
+</tr>
+<tr>
+<td><code>motion</code></td>
+<td>the full pose (below). Fails if the controller isn't connected</td>
+</tr>
+<tr>
+<td><code>camera.&lt;key&gt;</code></td>
+<td>one per camera: which streams were saved, and their files (the images themselves go in <code>images</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Capture events start from:</p>
+<ul>
+<li>the <strong>Capture</strong> button or <code>POST /api/capture</code> (trigger <code>manual</code>);</li>
+<li>a <strong>motion routine</strong>, which captures at each waypoint (trigger <code>routine</code>, with the run id and
+  the waypoint as the location);</li>
+<li>a plugin calling <code>ctx.capture(...)</code> (any trigger it chooses).</li>
+</ul>
+<h2 id="times-and-ids">Times and ids<a class="headerlink" href="#times-and-ids" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Format</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Every <code>time</code> column, <code>start_time</code>, <code>end_time</code>, <code>archived_at</code></td>
+<td>UTC, ISO 8601, milliseconds</td>
+<td><code>2026-12-16T19:00:02.153+00:00</code></td>
+</tr>
+<tr>
+<td><code>capture_id</code></td>
+<td><strong>local</strong> date-time + 6 random hex characters</td>
+<td><code>20261216-140002-a1b2c3</code></td>
+</tr>
+<tr>
+<td><code>run_id</code> (motion routine)</td>
+<td>local date-time + 4 hex characters</td>
+<td><code>20261216-1400-9f3e</code></td>
+</tr>
+<tr>
+<td>Day folder in <code>images/</code></td>
+<td>local date of the capture</td>
+<td><code>20261216</code></td>
+</tr>
+<tr>
+<td>Backup file names</td>
+<td>local date-time</td>
+<td><code>hortis-20261216-0315.db</code></td>
+</tr>
+</tbody>
+</table>
+<p>Timestamps in the database are UTC, so they sort and compare correctly across daylight-saving
+changes; the web page converts them to the browser's time zone. Names that people read (capture
+ids, folders, backup files) use the Pi's local time. Convert UTC in analysis with, for example,
+<code>pd.to_datetime(df.time, utc=True).dt.tz_convert("America/Toronto")</code>.</p>
+<p>Every table also has an integer <code>id</code> that only increases. Cloud sync uses it to know what it has
+already sent.</p>
+<h2 id="database-tables">Database tables<a class="headerlink" href="#database-tables" title="Permanent link">&para;</a></h2>
+<p>The schema is version 2 (stored in <code>meta.schema_version</code>). Columns holding JSON are stored as
+text; decode them with <code>json.loads</code>.</p>
+<h3 id="experiments_1"><code>experiments</code><a class="headerlink" href="#experiments_1" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>experiment_id  name                      crop     start_time                     end_time  notes  created_at
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>LETTUCE003     Lettuce under 16 h light  Lettuce  2026-12-01T14:00:00.000+00:00  NULL      ...    2026-12-01T14:00:00.000+00:00
+</code></pre></div>
+<h3 id="readings-all-time-series-in-one-table"><code>readings</code>: all time series in one table<a class="headerlink" href="#readings-all-time-series-in-one-table" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code>, <code>time</code>, <code>experiment_id</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td>the plugin that stored it (<code>atmino</code>, <code>nutrino</code>, <code>motion</code>, ...)</td>
+</tr>
+<tr>
+<td><code>device_id</code></td>
+<td>which device: the node's hostname for atmino and nutrino (<code>atmino-room1</code>), the plugin name for single-device plugins (<code>motion</code>)</td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td>what the payload is: <code>environment</code>, <code>nutrient_solution</code>, <code>pose</code>, ...</td>
+</tr>
+<tr>
+<td><code>payload</code></td>
+<td>JSON object of values</td>
+</tr>
+</tbody>
+</table>
+<p>Payloads are stored exactly as the node sent them. Values a sensor couldn't read arrive as
+<code>null</code> (or <code>NaN</code>, which is stored as <code>null</code> because JSON has no NaN).</p>
+<p><code>environment</code> (atmino):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">{</span><span class="nt">"co2_ppm"</span><span class="p">:</span><span class="w"> </span><span class="mf">612.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"humidity_pct"</span><span class="p">:</span><span class="w"> </span><span class="mf">48.21</span><span class="p">,</span><span class="w"> </span><span class="nt">"par"</span><span class="p">:</span><span class="w"> </span><span class="mf">812.4</span><span class="p">,</span><span class="w"> </span><span class="nt">"temperature_c"</span><span class="p">:</span><span class="w"> </span><span class="mf">21.37</span><span class="p">}</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Unit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>temperature_c</code></td>
+<td>°C, air</td>
+</tr>
+<tr>
+<td><code>humidity_pct</code></td>
+<td>% relative humidity</td>
+</tr>
+<tr>
+<td><code>co2_ppm</code></td>
+<td>ppm</td>
+</tr>
+<tr>
+<td><code>par</code></td>
+<td>mV from the PAR sensor (raw voltage, not µmol m⁻² s⁻¹)</td>
+</tr>
+</tbody>
+</table>
+<p><code>nutrient_solution</code> (nutrino):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">{</span><span class="nt">"compensation_temp_c"</span><span class="p">:</span><span class="w"> </span><span class="mf">21.44</span><span class="p">,</span><span class="w"> </span><span class="nt">"distance_mm"</span><span class="p">:</span><span class="w"> </span><span class="mf">412.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"ec_ms_cm"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.38</span><span class="p">,</span><span class="w"> </span><span class="nt">"ec_voltage_mv"</span><span class="p">:</span><span class="w"> </span><span class="mf">226.4</span><span class="p">,</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w"> </span><span class="nt">"ph"</span><span class="p">:</span><span class="w"> </span><span class="mf">6.12</span><span class="p">,</span><span class="w"> </span><span class="nt">"ph_voltage_mv"</span><span class="p">:</span><span class="w"> </span><span class="mf">1745.2</span><span class="p">,</span><span class="w"> </span><span class="nt">"temp_fallback"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"temperature_c"</span><span class="p">:</span><span class="w"> </span><span class="mf">21.44</span><span class="p">,</span><span class="w"> </span><span class="nt">"level_pct"</span><span class="p">:</span><span class="w"> </span><span class="mf">63.5</span><span class="p">}</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ph</code>, <code>ec_ms_cm</code></td>
+<td>pH, and EC in mS/cm, temperature-compensated</td>
+</tr>
+<tr>
+<td><code>temperature_c</code></td>
+<td>water temperature</td>
+</tr>
+<tr>
+<td><code>compensation_temp_c</code></td>
+<td>temperature used for compensation (25 °C if the probe failed)</td>
+</tr>
+<tr>
+<td><code>temp_fallback</code></td>
+<td>1 if the water probe failed and 25 °C was used</td>
+</tr>
+<tr>
+<td><code>ph_voltage_mv</code>, <code>ec_voltage_mv</code></td>
+<td>raw probe voltages (useful to recompute after a calibration)</td>
+</tr>
+<tr>
+<td><code>distance_mm</code></td>
+<td>ultrasonic sensor to water surface</td>
+</tr>
+<tr>
+<td><code>level_pct</code></td>
+<td>tank level, added by HORTIS only if that node's empty/full distances are set in the Nodes list</td>
+</tr>
+</tbody>
+</table>
+<p><code>pose</code> (motion), in mm and mm/s:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p">{</span><span class="nt">"state"</span><span class="p">:</span><span class="w"> </span><span class="s2">"IDLE"</span><span class="p">,</span><span class="w"> </span><span class="nt">"alarm"</span><span class="p">:</span><span class="w"> </span><span class="s2">"NONE"</span><span class="p">,</span><span class="w"> </span><span class="nt">"enabled"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w"> </span><span class="nt">"position"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"x"</span><span class="p">:</span><span class="w"> </span><span class="mf">250.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"y"</span><span class="p">:</span><span class="w"> </span><span class="mf">120.5</span><span class="p">,</span><span class="w"> </span><span class="nt">"z"</span><span class="p">:</span><span class="w"> </span><span class="mf">30.0</span><span class="p">},</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w"> </span><span class="nt">"velocity"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"x"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"y"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"z"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">},</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w"> </span><span class="nt">"homed"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"x"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"y"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"z"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">},</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w"> </span><span class="nt">"min_switch"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"x"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="nt">"y"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="nt">"z"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">},</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w"> </span><span class="nt">"max_switch"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"x"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="nt">"y"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="nt">"z"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">},</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w"> </span><span class="nt">"queue"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">}</span>
+</code></pre></div>
+<p>There is one table for every time series, so a new sensor needs no schema change. Its plugin
+picks a <code>kind</code>, and its payload keys become columns in CSV exports and fields in InfluxDB.</p>
+<h3 id="switch_events"><code>switch_events</code><a class="headerlink" href="#switch_events" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>switch_id</code></td>
+<td>the switch's id from Settings → Switches</td>
+</tr>
+<tr>
+<td><code>state</code></td>
+<td>1 on, 0 off, NULL unknown</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td>why it changed: <code>startup</code> (first state seen), <code>manual</code> (button or API), <code>schedule</code>, <code>override</code> (a manual change in auto mode, held until the next scheduled change), <code>mode</code>, <code>external</code> (someone used the Kasa app or the plug's button), <code>plugin:&lt;name&gt;</code></td>
+</tr>
+<tr>
+<td><code>detail</code></td>
+<td>extra text, e.g. <code>changed outside HORTIS</code></td>
+</tr>
+</tbody>
+</table>
+<p>A row is written only when the state <em>changes</em>, not at every poll. To find a light's state at
+any moment, take the last event before that moment (see the recipes).</p>
+<h3 id="capture_events-capture_items-images"><code>capture_events</code>, <code>capture_items</code>, <code>images</code><a class="headerlink" href="#capture_events-capture_items-images" title="Permanent link">&para;</a></h3>
+<p>Described in <a href="#capture-events">Capture events</a>.</p>
+<h3 id="logbook-logbook_photos"><code>logbook</code>, <code>logbook_photos</code><a class="headerlink" href="#logbook-logbook_photos" title="Permanent link">&para;</a></h3>
+<p>Described in <a href="#the-logbook">The logbook</a>.</p>
+<h3 id="sync_state-and-meta"><code>sync_state</code> and <code>meta</code><a class="headerlink" href="#sync_state-and-meta" title="Permanent link">&para;</a></h3>
+<p><code>sync_state</code> has one row per cloud target and table, holding the last <code>id</code> sent (see
+<a href="#cloud-sync">Cloud sync</a>; for the logbook, the last change number <code>seq</code>). <code>meta</code> holds the schema version and the health monitor's heartbeat
+(a timestamp written every minute to check the file can still be written).</p>
+<h2 id="capture-events">Capture events<a class="headerlink" href="#capture-events" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>capture_events  1 ── n  capture_items     what each provider returned
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>       │
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>       └──────── 1 ── n  images            one row per saved image file
+</code></pre></div>
+<p>All three tables share <strong><code>capture_id</code></strong>. <code>capture_events</code> carries the experiment; <code>images</code>
+repeats <code>experiment_id</code> and <code>time</code> so you can list an experiment's images without a join.
+<code>capture_items</code> has no experiment column: join it to <code>capture_events</code> on <code>capture_id</code>.</p>
+<p><code>capture_events</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>capture_id</code></td>
+<td>e.g. <code>20261216-140002-a1b2c3</code></td>
+</tr>
+<tr>
+<td><code>time</code></td>
+<td>when the capture started (UTC)</td>
+</tr>
+<tr>
+<td><code>trigger</code></td>
+<td><code>manual</code>, <code>routine</code>, or what a plugin passed</td>
+</tr>
+<tr>
+<td><code>run_id</code></td>
+<td>the motion routine run it belongs to (NULL for manual captures)</td>
+</tr>
+<tr>
+<td><code>location</code></td>
+<td>JSON: for routines, where the gantry was: <code>{"x": 250.0, "y": 120.5, "z": 30.0, "waypoint": 3, "name": "tray B"}</code></td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>ok</code> (every provider answered), <code>partial</code> (some failed), <code>failed</code> (all failed), <code>running</code> (still going, or HORTIS stopped mid-capture)</td>
+</tr>
+<tr>
+<td><code>notes</code></td>
+<td>free text passed with the request</td>
+</tr>
+</tbody>
+</table>
+<p><code>capture_items</code> has one row per provider: <code>provider</code>, <code>ok</code> (1/0), and either <code>payload</code> (JSON) or
+<code>error</code> (text). A failed provider never fails the whole capture: for example, if the camera
+server is reconnecting, the sensor values and pose are still stored, the camera row says why
+it failed, and the status is <code>partial</code>.</p>
+<p><code>images</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>image id (used by <code>/api/images/&lt;id&gt;</code>)</td>
+</tr>
+<tr>
+<td><code>capture_id</code>, <code>time</code>, <code>experiment_id</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>camera_id</code>, <code>stream</code></td>
+<td>the camera's key in the camera plugin settings, and campi's stream name (<code>rgb</code>, <code>depth</code>, <code>left</code>, ...)</td>
+</tr>
+<tr>
+<td><code>file_path</code></td>
+<td>relative to the data folder</td>
+</tr>
+<tr>
+<td><code>size_bytes</code></td>
+<td>file size when saved</td>
+</tr>
+<tr>
+<td><code>meta</code></td>
+<td>JSON: <code>kind</code> (<code>color</code>, <code>depth</code>, ...), <code>dtype</code>, <code>units</code>, <code>timestamp</code> (campi's frame time), <code>camera</code></td>
+</tr>
+<tr>
+<td><code>s3_key</code></td>
+<td><code>s3://bucket/key</code> once cloud sync uploaded it</td>
+</tr>
+<tr>
+<td><code>archived_at</code></td>
+<td>set once Archive images removed the local file; the image is then only on S3</td>
+</tr>
+</tbody>
+</table>
+<p>The whole capture as the API returns it (<code>GET /api/captures/&lt;capture_id&gt;</code>):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="p">{</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span><span class="nt">"capture_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"20261216-140002-a1b2c3"</span><span class="p">,</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span><span class="nt">"time"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-12-16T19:00:02.153+00:00"</span><span class="p">,</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span><span class="nt">"experiment_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"LETTUCE003"</span><span class="p">,</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">  </span><span class="nt">"trigger"</span><span class="p">:</span><span class="w"> </span><span class="s2">"routine"</span><span class="p">,</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">  </span><span class="nt">"run_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"20261216-1400-9f3e"</span><span class="p">,</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">  </span><span class="nt">"location"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"x"</span><span class="p">:</span><span class="w"> </span><span class="mf">250.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"y"</span><span class="p">:</span><span class="w"> </span><span class="mf">120.5</span><span class="p">,</span><span class="w"> </span><span class="nt">"z"</span><span class="p">:</span><span class="w"> </span><span class="mf">30.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"waypoint"</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"tray B"</span><span class="p">},</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="w">  </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ok"</span><span class="p">,</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="w">  </span><span class="nt">"notes"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="w">  </span><span class="nt">"items"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="w">    </span><span class="p">{</span><span class="nt">"provider"</span><span class="p">:</span><span class="w"> </span><span class="s2">"switches"</span><span class="p">,</span><span class="w"> </span><span class="nt">"ok"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"payload"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"grow_light"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"pump"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">},</span><span class="w"> </span><span class="nt">"error"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">},</span>
+<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="w">    </span><span class="p">{</span><span class="nt">"provider"</span><span class="p">:</span><span class="w"> </span><span class="s2">"atmino.atmino-room1"</span><span class="p">,</span><span class="w"> </span><span class="nt">"ok"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"payload"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"environment"</span><span class="p">,</span><span class="w"> </span><span class="nt">"node"</span><span class="p">:</span><span class="w"> </span><span class="s2">"atmino-room1"</span><span class="p">,</span><span class="w"> </span><span class="nt">"age_s"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.42</span><span class="p">,</span>
+<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="w">       </span><span class="nt">"values"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"co2_ppm"</span><span class="p">:</span><span class="w"> </span><span class="mf">612.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"humidity_pct"</span><span class="p">:</span><span class="w"> </span><span class="mf">48.2</span><span class="p">,</span><span class="w"> </span><span class="nt">"par"</span><span class="p">:</span><span class="w"> </span><span class="mf">812.4</span><span class="p">,</span><span class="w"> </span><span class="nt">"temperature_c"</span><span class="p">:</span><span class="w"> </span><span class="mf">21.4</span><span class="p">}},</span><span class="w"> </span><span class="nt">"error"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">},</span>
+<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="w">    </span><span class="p">{</span><span class="nt">"provider"</span><span class="p">:</span><span class="w"> </span><span class="s2">"nutrino.nutrino-tankA"</span><span class="p">,</span><span class="w"> </span><span class="nt">"ok"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"payload"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"nutrient_solution"</span><span class="p">,</span><span class="w"> </span><span class="nt">"node"</span><span class="p">:</span><span class="w"> </span><span class="s2">"nutrino-tankA"</span><span class="p">,</span><span class="w"> </span><span class="nt">"age_s"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.8</span><span class="p">,</span>
+<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a><span class="w">       </span><span class="nt">"values"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"ph"</span><span class="p">:</span><span class="w"> </span><span class="mf">6.12</span><span class="p">,</span><span class="w"> </span><span class="nt">"ec_ms_cm"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.38</span><span class="p">,</span><span class="w"> </span><span class="nt">"temperature_c"</span><span class="p">:</span><span class="w"> </span><span class="mf">21.4</span><span class="p">}},</span><span class="w"> </span><span class="nt">"error"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">},</span>
+<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a><span class="w">    </span><span class="p">{</span><span class="nt">"provider"</span><span class="p">:</span><span class="w"> </span><span class="s2">"motion"</span><span class="p">,</span><span class="w"> </span><span class="nt">"ok"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"payload"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"state"</span><span class="p">:</span><span class="w"> </span><span class="s2">"IDLE"</span><span class="p">,</span><span class="w"> </span><span class="nt">"position"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"x"</span><span class="p">:</span><span class="w"> </span><span class="mf">250.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"y"</span><span class="p">:</span><span class="w"> </span><span class="mf">120.5</span><span class="p">,</span><span class="w"> </span><span class="nt">"z"</span><span class="p">:</span><span class="w"> </span><span class="mf">30.0</span><span class="p">}},</span><span class="w"> </span><span class="nt">"error"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">},</span>
+<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a><span class="w">    </span><span class="p">{</span><span class="nt">"provider"</span><span class="p">:</span><span class="w"> </span><span class="s2">"camera.top"</span><span class="p">,</span><span class="w"> </span><span class="nt">"ok"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"payload"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"camera"</span><span class="p">:</span><span class="w"> </span><span class="s2">"top"</span><span class="p">,</span><span class="w"> </span><span class="nt">"url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://campi.local:5000"</span><span class="p">,</span>
+<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a><span class="w">       </span><span class="nt">"synchronized"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"capture_time"</span><span class="p">:</span><span class="w"> </span><span class="mf">1797456002.11</span><span class="p">,</span><span class="w"> </span><span class="nt">"streams"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"rgb"</span><span class="p">,</span><span class="w"> </span><span class="s2">"depth"</span><span class="p">],</span>
+<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a><span class="w">       </span><span class="nt">"files"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"images/LETTUCE003/20261216/20261216-140002-a1b2c3/top_rgb.png"</span><span class="p">,</span>
+<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a><span class="w">                 </span><span class="s2">"images/LETTUCE003/20261216/20261216-140002-a1b2c3/top_depth.png"</span><span class="p">]},</span><span class="w"> </span><span class="nt">"error"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">}</span>
+<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a><span class="w">  </span><span class="p">],</span>
+<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a><span class="w">  </span><span class="nt">"images"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a><span class="w">    </span><span class="p">{</span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">41</span><span class="p">,</span><span class="w"> </span><span class="nt">"camera_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"top"</span><span class="p">,</span><span class="w"> </span><span class="nt">"stream"</span><span class="p">:</span><span class="w"> </span><span class="s2">"rgb"</span><span class="p">,</span><span class="w"> </span><span class="nt">"file_path"</span><span class="p">:</span><span class="w"> </span><span class="s2">"images/LETTUCE003/.../top_rgb.png"</span><span class="p">,</span>
+<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a><span class="w">     </span><span class="nt">"size_bytes"</span><span class="p">:</span><span class="w"> </span><span class="mi">2873114</span><span class="p">,</span><span class="w"> </span><span class="nt">"archived_at"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"s3_key"</span><span class="p">:</span><span class="w"> </span><span class="s2">"s3://my-bucket/hortis/images/LETTUCE003/.../top_rgb.png"</span><span class="p">},</span>
+<a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a><span class="w">    </span><span class="p">{</span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">42</span><span class="p">,</span><span class="w"> </span><span class="nt">"camera_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"top"</span><span class="p">,</span><span class="w"> </span><span class="nt">"stream"</span><span class="p">:</span><span class="w"> </span><span class="s2">"depth"</span><span class="p">,</span><span class="w"> </span><span class="nt">"file_path"</span><span class="p">:</span><span class="w"> </span><span class="s2">"images/LETTUCE003/.../top_depth.png"</span><span class="p">,</span>
+<a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a><span class="w">     </span><span class="nt">"size_bytes"</span><span class="p">:</span><span class="w"> </span><span class="mi">1210554</span><span class="p">,</span><span class="w"> </span><span class="nt">"archived_at"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"s3_key"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">}</span>
+<a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a><span class="w">  </span><span class="p">]</span>
+<a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a><span class="p">}</span>
+</code></pre></div>
+<p>(The motion payload is shortened here; it is the full pose shown above.)</p>
+<h2 id="image-files">Image files<a class="headerlink" href="#image-files" title="Permanent link">&para;</a></h2>
+<p>For each camera in a capture, the camera plugin asks campi for <code>GET /capture?format=zip</code> (with
+the streams set in the plugin, or campi's default sync group) and saves what comes back into
+the capture's folder:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;camera&gt;_&lt;stream&gt;.png</code></td>
+<td>one per stream. Colour/mono: 8-bit PNG. <strong>Depth: 16-bit single-channel PNG, values in millimetres, 0 = no data</strong></td>
+</tr>
+<tr>
+<td><code>&lt;camera&gt;_metadata.json</code></td>
+<td>campi's capture metadata, saved as received</td>
+</tr>
+</tbody>
+</table>
+<p>Streams from one sync group (e.g. <code>rgb</code> + <code>depth</code> on an OAK camera) come from the same moment;
+<code>synchronized</code> in the metadata and in the capture item says so. If you need pixel-aligned depth,
+check <code>aligned_to</code> in the stream metadata.</p>
+<p>The metadata file holds what you need to turn pixels into measurements:</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>capture_time</code>, <code>capture_seq</code></td>
+<td>campi's time (Unix seconds) and frame counter</td>
+</tr>
+<tr>
+<td><code>synchronized</code>, <code>sync_group</code></td>
+<td>whether all streams are from one moment</td>
+</tr>
+<tr>
+<td><code>camera</code></td>
+<td>camera type, device, pipeline</td>
+</tr>
+<tr>
+<td><code>streams.&lt;name&gt;</code></td>
+<td>per stream: <code>kind</code>, <code>dtype</code>, <code>channels</code>, <code>width</code>, <code>height</code>, <code>shape</code>, <code>units</code>, <code>range</code>, <code>aligned_to</code>, <code>undistorted</code>, <code>timestamp</code>, <code>device_timestamp</code>, <code>calibration</code> (which camera socket's calibration applies)</td>
+</tr>
+<tr>
+<td><code>calibration</code></td>
+<td>the lens calibration (intrinsics, distortion, and extrinsics between sockets where the camera provides them)</td>
+</tr>
+</tbody>
+</table>
+<p>Calibration is stored <strong>with every capture</strong>, not once per experiment, so each image carries
+the calibration that was true when it was taken, even if the camera was swapped or
+recalibrated. The metadata JSON is small, and it is never removed by archiving.</p>
+<p>Read the images without losing the 16 bits:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">cv2</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="n">rgb</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">imread</span><span class="p">(</span><span class="s2">".../top_rgb.png"</span><span class="p">,</span> <span class="n">cv2</span><span class="o">.</span><span class="n">IMREAD_COLOR</span><span class="p">)</span>            <span class="c1"># BGR, uint8</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="n">depth</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">imread</span><span class="p">(</span><span class="s2">".../top_depth.png"</span><span class="p">,</span> <span class="n">cv2</span><span class="o">.</span><span class="n">IMREAD_UNCHANGED</span><span class="p">)</span>    <span class="c1"># uint16, mm</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="n">meta</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="nb">open</span><span class="p">(</span><span class="s2">".../top_metadata.json"</span><span class="p">))</span>
+</code></pre></div>
+<p>Don't open depth PNGs with a viewer or library that converts to 8 bits; it will look black or
+banded, and the millimetre values will be lost.</p>
+<h2 id="the-logbook">The logbook<a class="headerlink" href="#the-logbook" title="Permanent link">&para;</a></h2>
+<p>The logbook records what the sensors can't: what people did and saw. Write an entry with
+<strong>Add note</strong> in the header of every page, or <strong>Add note about this capture</strong> in a capture's
+details. The Data page lists the entries of the experiment shown, with filters by category, a
+search, and the deleted ones on request.</p>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Observation</td>
+<td>something noticed: plant health, a reading that looks off</td>
+</tr>
+<tr>
+<td>Intervention</td>
+<td>something done to the crop: dosing, topping up, harvest, pruning</td>
+</tr>
+<tr>
+<td>Maintenance</td>
+<td>work on the platform: replacing or calibrating a probe, cleaning a lens</td>
+</tr>
+<tr>
+<td>Incident</td>
+<td>something went wrong: a failure, a leak, a node offline</td>
+</tr>
+<tr>
+<td>System</td>
+<td>written by HORTIS itself (below)</td>
+</tr>
+</tbody>
+</table>
+<p>Each entry has:</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>the entry's number</td>
+</tr>
+<tr>
+<td><code>time</code></td>
+<td><strong>when it happened</strong> (UTC). Defaults to the moment you save; set it earlier for things written down later ("the pump stopped around 3 am"). Up to 10 minutes in the future</td>
+</tr>
+<tr>
+<td><code>created_at</code>, <code>updated_at</code></td>
+<td>when it was written, and last edited</td>
+</tr>
+<tr>
+<td><code>category</code></td>
+<td>as above</td>
+</tr>
+<tr>
+<td><code>text</code></td>
+<td>what happened or what was done, in your words</td>
+</tr>
+<tr>
+<td><code>author</code></td>
+<td>optional name. HORTIS has no accounts; the page remembers the name per browser</td>
+</tr>
+<tr>
+<td><code>subject</code></td>
+<td>optional: what it is about, a switch id (<code>kasa.light</code>), a sensor node (<code>nutrino-tankA</code>), a camera (<code>camera.top</code>) or <code>motion</code>; the page suggests them, and free text works too</td>
+</tr>
+<tr>
+<td><code>capture_id</code></td>
+<td>optional: the capture it refers to</td>
+</tr>
+<tr>
+<td><code>experiment_id</code></td>
+<td>the active experiment when written, unless another (or none) is chosen</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td><code>person</code> or <code>system</code></td>
+</tr>
+<tr>
+<td><code>deleted_at</code></td>
+<td>set when deleted: deleting hides an entry, <strong>Show deleted</strong> and <strong>Restore</strong> bring it back</td>
+</tr>
+<tr>
+<td><code>history</code></td>
+<td>JSON list of earlier versions: every edit keeps the version before it (<code>time</code>, <code>category</code>, <code>text</code>, <code>author</code>, <code>subject</code>, <code>capture_id</code>, <code>experiment_id</code>, and <code>until</code>: when it was replaced)</td>
+</tr>
+<tr>
+<td><code>seq</code>, <code>influx_sent</code></td>
+<td>for cloud sync: a change number, and where the entry was last sent in InfluxDB</td>
+</tr>
+</tbody>
+</table>
+<p><code>logbook_photos</code> has one row per photo: <code>entry_id</code>, <code>time</code> (added), <code>file_path</code> (under the data
+folder: <code>logbook/&lt;YYYYMMDD&gt;/&lt;random&gt;.jpg</code>), <code>size_bytes</code>, <code>content_type</code>, <code>original_name</code>,
+<code>removed_at</code> (removing a photo hides it; the file stays), <code>s3_key</code> once uploaded. Photos are JPEG,
+PNG, WebP, GIF or HEIC, up to 25 MB each and 10 at a time, stored as uploaded. A phone photo
+can carry its GPS position in its metadata.</p>
+<p><strong>System entries.</strong> HORTIS writes an entry by itself (category and source <code>system</code>, author
+<code>HORTIS</code>) for events worth seeing next to the data:</p>
+<ul>
+<li>an E-STOP, pressed in HORTIS or on the controller, and the motion controller's alarms (limit
+  switch, failed homing) or its watchdog stopping a move, with the routine run if one was going;</li>
+<li>the data drive getting full (warning, then critical);</li>
+<li>the database failing a write or its integrity check, disappearing while HORTIS ran, or being
+  replaced at start-up because it couldn't be opened.</li>
+</ul>
+<p>The same text is written at most once per 10 minutes. A plugin can write its own with
+<code>ctx.logbook_entry(text)</code>; see <a href="../PLUGINS/">PLUGINS.md</a>.</p>
+<p><strong>Reading it with the data:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">log</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_sql</span><span class="p">(</span><span class="s2">"SELECT time, category, text, author, subject, capture_id FROM logbook "</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>                  <span class="s2">"WHERE experiment_id = ? AND deleted_at IS NULL ORDER BY time"</span><span class="p">,</span> <span class="n">con</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="p">(</span><span class="s2">"LETTUCE003"</span><span class="p">,))</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="n">log</span><span class="p">[</span><span class="s2">"time"</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">log</span><span class="o">.</span><span class="n">time</span><span class="p">,</span> <span class="n">utc</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
+<p>The Data page exports the logbook as CSV (<strong>CSV</strong>), or as a zip with the CSV and the photos in
+their folders (<strong>CSV + photos (zip)</strong>). With cloud sync, entries become InfluxDB points for
+annotations on Grafana graphs (see <a href="#logbook-in-influxdb">Logbook in InfluxDB</a>), and photos are
+uploaded to S3.</p>
+<h2 id="getting-data-out">Getting data out<a class="headerlink" href="#getting-data-out" title="Permanent link">&para;</a></h2>
+<h3 id="from-the-data-page">From the Data page<a class="headerlink" href="#from-the-data-page" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Button</th>
+<th>What you get</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Experiment row → <strong>Show</strong></td>
+<td>the captures and readings of that experiment on the page</td>
+</tr>
+<tr>
+<td>Readings → <strong>CSV</strong> (per kind and device)</td>
+<td><code>readings_&lt;experiment&gt;_&lt;kind&gt;.csv</code>: one row per reading, payload keys flattened into columns (<code>position.x</code>)</td>
+</tr>
+<tr>
+<td>Readings → <strong>Chart</strong></td>
+<td>a quick plot of any numeric field</td>
+</tr>
+<tr>
+<td>Experiment row → <strong>Images (zip)</strong></td>
+<td>that experiment's local images with their metadata JSON, in the same folder layout, plus <code>images.json</code></td>
+</tr>
+<tr>
+<td><strong>Download all images</strong></td>
+<td>the same for every experiment</td>
+</tr>
+<tr>
+<td><strong>Download database</strong></td>
+<td>a consistent copy of <code>hortis.db</code> with every experiment, made while recording continues</td>
+</tr>
+<tr>
+<td>A capture → thumbnails</td>
+<td>each image; archived ones open from S3</td>
+</tr>
+<tr>
+<td>Logbook → <strong>CSV</strong> / <strong>CSV + photos (zip)</strong></td>
+<td><code>logbook_&lt;experiment&gt;.csv</code> (one row per entry, photos as paths), or a zip with it and the photos</td>
+</tr>
+</tbody>
+</table>
+<p><code>images.json</code> in the zip lists <strong>every</strong> image of the experiment, including archived ones that
+aren't in the zip, with <code>id</code>, <code>capture_id</code>, <code>time</code>, <code>camera_id</code>, <code>stream</code>, <code>file_path</code>, <code>s3_key</code>
+and <code>archived_at</code>. Use it to find the S3 copies of archived images.</p>
+<p>The database download is the most complete export: it has every table, so it is what to use for
+analysis that joins images to sensor values. Open it with Python's <code>sqlite3</code>, pandas, DB Browser
+for SQLite or the <code>sqlite3</code> command.</p>
+<h3 id="over-http">Over HTTP<a class="headerlink" href="#over-http" title="Permanent link">&para;</a></h3>
+<p>The same exports, for scripts: <code>GET /api/export/readings.csv?experiment=&amp;kind=&amp;device=&amp;since=&amp;until=</code>,
+<code>GET /api/export/images.zip?experiment=</code>, <code>GET /api/export/database</code>, plus
+<code>GET /api/readings</code>, <code>GET /api/captures?experiment=</code>, <code>GET /api/captures/&lt;id&gt;</code> and
+<code>GET /api/images/&lt;id&gt;</code> (410 Gone for archived images), <code>GET /api/logbook?experiment=</code>,
+<code>GET /api/export/logbook.csv</code> and <code>.zip</code>. See <a href="../API/">API.md</a>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>curl<span class="w"> </span>-o<span class="w"> </span>lettuce003.db<span class="w">       </span>http://hortis.local:8000/api/export/database
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>curl<span class="w"> </span>-o<span class="w"> </span>lettuce003_env.csv<span class="w"> </span><span class="s2">"http://hortis.local:8000/api/export/readings.csv?experiment=LETTUCE003&amp;kind=environment"</span>
+</code></pre></div>
+<h3 id="reading-the-live-file-directly">Reading the live file directly<a class="headerlink" href="#reading-the-live-file-directly" title="Permanent link">&para;</a></h3>
+<p>You can open <code>data/hortis.db</code> read-only while HORTIS runs (WAL mode lets readers and the writer
+work together). Don't copy the <code>.db</code> file with <code>cp</code> while HORTIS runs: recent writes may still
+be in the <code>-wal</code> file, and the copy can be incomplete. Use <strong>Download database</strong>, a backup, or
+<code>sqlite3 data/hortis.db ".backup copy.db"</code>.</p>
+<h2 id="analysis-recipes">Analysis recipes<a class="headerlink" href="#analysis-recipes" title="Permanent link">&para;</a></h2>
+<p>All of these work on a downloaded database or a backup.</p>
+<p><strong>Readings of one experiment as a table</strong>, one column per node and value:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">sqlite3</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="n">con</span> <span class="o">=</span> <span class="n">sqlite3</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">"hortis.db"</span><span class="p">)</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_sql</span><span class="p">(</span><span class="s2">"SELECT time, device_id, payload FROM readings WHERE experiment_id = ? AND kind = ?"</span><span class="p">,</span>
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>                 <span class="n">con</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="p">(</span><span class="s2">"LETTUCE003"</span><span class="p">,</span> <span class="s2">"environment"</span><span class="p">))</span>
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="n">env</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">json_normalize</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">payload</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">))</span>
+<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="n">env</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s2">"node"</span><span class="p">,</span> <span class="n">df</span><span class="o">.</span><span class="n">device_id</span><span class="p">)</span>
+<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="n">env</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s2">"time"</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">time</span><span class="p">,</span> <span class="n">utc</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="n">wide</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">pivot_table</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">"time"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"node"</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">"temperature_c"</span><span class="p">)</span>   <span class="c1"># one column per room</span>
+</code></pre></div>
+<p>Add <code>AND device_id = 'atmino-room1'</code> to the query for one node only. Nodes publish at slightly
+different moments, so to line them up, resample first: <code>wide.resample("5min").mean()</code>.</p>
+<p><strong>Every capture with its sensor values, pose and images:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="n">caps</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_sql</span><span class="p">(</span><span class="s2">"SELECT capture_id, time, trigger, run_id, location, status FROM capture_events "</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>                   <span class="s2">"WHERE experiment_id = ? ORDER BY time"</span><span class="p">,</span> <span class="n">con</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="p">(</span><span class="s2">"LETTUCE003"</span><span class="p">,))</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="n">items</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_sql</span><span class="p">(</span><span class="s2">"SELECT capture_id, provider, payload FROM capture_items WHERE ok = 1"</span><span class="p">,</span> <span class="n">con</span><span class="p">)</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="n">items</span><span class="p">[</span><span class="s2">"payload"</span><span class="p">]</span> <span class="o">=</span> <span class="n">items</span><span class="o">.</span><span class="n">payload</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">)</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="n">env</span> <span class="o">=</span> <span class="n">items</span><span class="p">[</span><span class="n">items</span><span class="o">.</span><span class="n">provider</span> <span class="o">==</span> <span class="s2">"atmino.atmino-room1"</span><span class="p">]</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"capture_id"</span><span class="p">)</span><span class="o">.</span><span class="n">payload</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="n">p</span><span class="p">[</span><span class="s2">"values"</span><span class="p">])</span>
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="n">imgs</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_sql</span><span class="p">(</span><span class="s2">"SELECT capture_id, camera_id, stream, file_path, s3_key, archived_at "</span>
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>                   <span class="s2">"FROM images WHERE experiment_id = ?"</span><span class="p">,</span> <span class="n">con</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="p">(</span><span class="s2">"LETTUCE003"</span><span class="p">,))</span>
+<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>
+<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="k">for</span> <span class="n">cap</span> <span class="ow">in</span> <span class="n">caps</span><span class="o">.</span><span class="n">itertuples</span><span class="p">():</span>
+<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>    <span class="n">loc</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">cap</span><span class="o">.</span><span class="n">location</span><span class="p">)</span> <span class="k">if</span> <span class="n">cap</span><span class="o">.</span><span class="n">location</span> <span class="k">else</span> <span class="p">{}</span>
+<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>    <span class="n">files</span> <span class="o">=</span> <span class="n">imgs</span><span class="p">[</span><span class="n">imgs</span><span class="o">.</span><span class="n">capture_id</span> <span class="o">==</span> <span class="n">cap</span><span class="o">.</span><span class="n">capture_id</span><span class="p">]</span>
+<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">cap</span><span class="o">.</span><span class="n">capture_id</span><span class="p">,</span> <span class="n">loc</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"waypoint"</span><span class="p">),</span> <span class="n">env</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">cap</span><span class="o">.</span><span class="n">capture_id</span><span class="p">),</span> <span class="nb">list</span><span class="p">(</span><span class="n">files</span><span class="o">.</span><span class="n">file_path</span><span class="p">))</span>
+</code></pre></div>
+<p><strong>Was the light on at a given time?</strong> The state at time <em>t</em> is the last event at or before <em>t</em>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="n">row</span> <span class="o">=</span> <span class="n">con</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"SELECT state FROM switch_events WHERE switch_id = ? AND time &lt;= ? "</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>                  <span class="s2">"ORDER BY time DESC LIMIT 1"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"grow_light"</span><span class="p">,</span> <span class="s2">"2026-12-16T19:00:00+00:00"</span><span class="p">))</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()</span>
+</code></pre></div>
+<p>ISO times in UTC compare correctly as text, so <code>time &lt;= ?</code> works without converting, as long
+as the value you pass is also UTC (<code>+00:00</code>).</p>
+<p><strong>Daily light hours of a switch:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="n">ev</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_sql</span><span class="p">(</span><span class="s2">"SELECT time, state FROM switch_events WHERE switch_id = 'grow_light' ORDER BY time"</span><span class="p">,</span> <span class="n">con</span><span class="p">)</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="n">ev</span><span class="p">[</span><span class="s2">"time"</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">ev</span><span class="o">.</span><span class="n">time</span><span class="p">,</span> <span class="n">utc</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="n">ev</span><span class="p">[</span><span class="s2">"until"</span><span class="p">]</span> <span class="o">=</span> <span class="n">ev</span><span class="o">.</span><span class="n">time</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">tz</span><span class="o">=</span><span class="s2">"UTC"</span><span class="p">))</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="n">on</span> <span class="o">=</span> <span class="n">ev</span><span class="p">[</span><span class="n">ev</span><span class="o">.</span><span class="n">state</span> <span class="o">==</span> <span class="mi">1</span><span class="p">]</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="n">hours</span> <span class="o">=</span> <span class="p">((</span><span class="n">on</span><span class="o">.</span><span class="n">until</span> <span class="o">-</span> <span class="n">on</span><span class="o">.</span><span class="n">time</span><span class="p">)</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">()</span> <span class="o">/</span> <span class="mi">3600</span><span class="p">)</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">on</span><span class="o">.</span><span class="n">time</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">date</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+</code></pre></div>
+<p>(An on-period that crosses midnight is counted on the day it started.)</p>
+<p><strong>Images of a waypoint over time (growth series):</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="n">q</span> <span class="o">=</span> <span class="s2">"""SELECT i.time, i.file_path, i.s3_key, i.archived_at FROM images i</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="s2">       JOIN capture_events c ON c.capture_id = i.capture_id</span>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="s2">       WHERE i.experiment_id = ? AND i.camera_id = 'top' AND i.stream = 'rgb'</span>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="s2">         AND json_extract(c.location, '$.waypoint') = ? ORDER BY i.time"""</span>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="n">series</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_sql</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">con</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="p">(</span><span class="s2">"LETTUCE003"</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+</code></pre></div>
+<p>For archived images, <code>file_path</code> no longer exists locally; fetch them from <code>s3_key</code> (e.g.
+<code>aws s3 cp s3://... .</code>), or download the experiment's images before archiving.</p>
+<h2 id="cloud-sync">Cloud sync<a class="headerlink" href="#cloud-sync" title="Permanent link">&para;</a></h2>
+<p>The <strong>cloud_sync</strong> plugin is optional. It sends copies to two targets, each turned on separately
+in its settings:</p>
+<table>
+<thead>
+<tr>
+<th>Target</th>
+<th>What</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>InfluxDB 3</strong></td>
+<td>readings and switch events, as time series; one point per capture event and per logbook entry</td>
+<td>Grafana dashboards, watching the farm remotely, finding the capture (and images) behind a moment in the data</td>
+</tr>
+<tr>
+<td><strong>Amazon S3</strong></td>
+<td>image files and their metadata JSON; logbook photos; a copy of the database every <strong>Database backup</strong> hours (default 24)</td>
+<td>off-site copies, freeing space on the Pi (archiving), sharing images</td>
+</tr>
+</tbody>
+</table>
+<h3 id="how-it-works">How it works<a class="headerlink" href="#how-it-works" title="Permanent link">&para;</a></h3>
+<p>Every <strong>Interval</strong> (default 60 s) the plugin runs one round. For each target and table, it
+reads the rows with an <code>id</code> greater than the last one sent (<code>sync_state</code>), sends up to <strong>Batch
+size</strong> (default 200) of them, and records the new position. As a result:</p>
+<ul>
+<li><strong>Nothing is sent twice</strong>, and nothing is missed. After a network outage, a reboot or a week
+  offline, it continues from where it stopped.</li>
+<li><strong>Catching up is gradual</strong>: at most one batch per table per round, so a long backlog doesn't
+  saturate the network or the Pi. The plugin card shows how many rows are waiting.</li>
+<li><strong>Errors don't lose data.</strong> A failed round doesn't move the position, so it is retried next
+  round. The error is shown on the plugin card and in its log.</li>
+<li>Records stay in the local database whether or not they were sent.</li>
+</ul>
+<p>Changing an experiment's name or notes after the fact is not re-sent. Sync copies new rows; it
+doesn't follow edits.</p>
+<h3 id="influxdb-mapping">InfluxDB mapping<a class="headerlink" href="#influxdb-mapping" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>HORTIS</th>
+<th>InfluxDB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>readings</code> row</td>
+<td>measurement = <code>kind</code> (<code>environment</code>, <code>nutrient_solution</code>, <code>pose</code>); tags <code>device_id</code>, <code>source</code>, <code>experiment_id</code>; fields = the numeric values of the payload, nested keys joined with <code>.</code> (<code>position.x</code>). <code>true</code>/<code>false</code> become 1/0; text values are skipped</td>
+</tr>
+<tr>
+<td><code>switch_events</code> row</td>
+<td>measurement <code>switch</code>; tags <code>switch_id</code>, <code>source</code>, <code>experiment_id</code>; field <code>state</code> (1/0). Unknown states are skipped</td>
+</tr>
+<tr>
+<td>capture event</td>
+<td>measurement <code>capture</code>, one point per finished capture (below). Turn off with <strong>Send capture events</strong></td>
+</tr>
+<tr>
+<td>logbook entry</td>
+<td>measurement <code>logbook</code>, one point per entry (<a href="#logbook-in-influxdb">below</a>). Turn off with <strong>Send logbook entries</strong></td>
+</tr>
+<tr>
+<td>time</td>
+<td>the row's <code>time</code> (UTC); for a capture, when it started</td>
+</tr>
+</tbody>
+</table>
+<p>Example query (InfluxDB 3 SQL):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="k">time</span><span class="p">,</span><span class="w"> </span><span class="n">temperature_c</span><span class="p">,</span><span class="w"> </span><span class="n">humidity_pct</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">environment</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">experiment_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'LETTUCE003'</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="k">time</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">now</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nb">INTERVAL</span><span class="w"> </span><span class="s1">'7 days'</span>
+</code></pre></div>
+<h3 id="capture-events-in-influxdb">Capture events in InfluxDB<a class="headerlink" href="#capture-events-in-influxdb" title="Permanent link">&para;</a></h3>
+<p>Each finished capture becomes one point in the measurement <code>capture</code>, so InfluxDB and Grafana
+know when captures happened and can lead you to their images:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Name</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>tag</td>
+<td><code>experiment_id</code>, <code>trigger</code>, <code>status</code></td>
+<td>as in <code>capture_events</code>; <code>status=running</code> marks a capture interrupted by a restart</td>
+</tr>
+<tr>
+<td>tag</td>
+<td><code>run_id</code>, <code>waypoint</code>, <code>waypoint_name</code></td>
+<td>routine captures only</td>
+</tr>
+<tr>
+<td>field</td>
+<td><code>capture_id</code></td>
+<td><code>"20261216-140002-a1b2c3"</code>: the key that links to everything else (below)</td>
+</tr>
+<tr>
+<td>field</td>
+<td><code>image_count</code></td>
+<td>integer</td>
+</tr>
+<tr>
+<td>field</td>
+<td><code>location.x</code>, <code>location.y</code>, <code>location.z</code></td>
+<td>gantry position of a routine capture</td>
+</tr>
+<tr>
+<td>field</td>
+<td><code>&lt;provider&gt;.ok</code></td>
+<td>1 if that provider answered, 0 if it failed (<code>camera.top.ok=0</code>: no image from that camera)</td>
+</tr>
+<tr>
+<td>field</td>
+<td><code>&lt;provider&gt;.&lt;key&gt;</code></td>
+<td>the numeric values each provider returned at that moment: <code>atmino.atmino-room1.temperature_c</code>, <code>nutrino.nutrino-tankA.ph</code>, <code>motion.position.x</code>, <code>switches.kasa.light</code> (1/0)</td>
+</tr>
+<tr>
+<td>field</td>
+<td><code>image.&lt;camera&gt;_&lt;stream&gt;</code></td>
+<td>the image's path, <code>"images/LETTUCE003/20261216/20261216-140002-a1b2c3/top_rgb.png"</code></td>
+</tr>
+<tr>
+<td>field</td>
+<td><code>image.&lt;camera&gt;_&lt;stream&gt;.id</code></td>
+<td>the image's id in the database</td>
+</tr>
+</tbody>
+</table>
+<p>The sensor values in a capture point were taken at the same moment as its images, unlike the
+<code>environment</code> / <code>nutrient_solution</code> readings, which are logged every <strong>Log interval</strong>.</p>
+<p>A capture is sent once it has finished (its images and values are stored), so a running capture
+holds back those after it for a few seconds. One left <code>running</code> by a restart is sent after an
+hour. When this is first turned on, captures recorded before are sent too, a batch per round.</p>
+<p><strong>Finding the images behind a moment in the data.</strong> In Grafana, show the <code>capture</code> points as
+annotations on a graph, or list them in a table. In InfluxDB 3 SQL (names with dots need double
+quotes):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="k">time</span><span class="p">,</span><span class="w"> </span><span class="n">waypoint</span><span class="p">,</span><span class="w"> </span><span class="n">capture_id</span><span class="p">,</span><span class="w"> </span><span class="ss">"image.top_rgb"</span><span class="p">,</span><span class="w"> </span><span class="ss">"atmino.atmino-room1.temperature_c"</span>
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="k">FROM</span><span class="w"> </span><span class="n">capture</span>
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">experiment_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'LETTUCE003'</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="k">time</span><span class="w"> </span><span class="k">BETWEEN</span><span class="w"> </span><span class="s1">'2026-12-16T14:00:00Z'</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="s1">'2026-12-16T15:00:00Z'</span>
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">time</span>
+</code></pre></div>
+<p>From a capture id or image path:</p>
+<ul>
+<li><strong>On S3</strong>: the image's key is the path under the S3 prefix:
+  <code>s3://&lt;bucket&gt;/&lt;prefix&gt;/images/LETTUCE003/20261216/20261216-140002-a1b2c3/top_rgb.png</code>
+  (<code>aws s3 cp</code> it, or <code>aws s3 ls</code> the capture's folder). The metadata with the calibration is next to
+  it.</li>
+<li><strong>On the Pi</strong>: the same path under the data folder, unless the image was archived.</li>
+<li><strong>In the database</strong>: <code>capture_id</code> finds the capture, its provider results and its images
+  (<code>SELECT * FROM images WHERE capture_id = '20261216-140002-a1b2c3'</code>).</li>
+</ul>
+<p>Match the two datasets on <code>capture_id</code> + camera + stream, or on the path: they are the same
+everywhere. The image id is only meaningful within the database that assigned it.</p>
+<p>Grafana gets no clickable image links: the bucket is private, so a link would need HORTIS
+reachable, or a link service.</p>
+<h3 id="logbook-in-influxdb">Logbook in InfluxDB<a class="headerlink" href="#logbook-in-influxdb" title="Permanent link">&para;</a></h3>
+<p>Each logbook entry becomes a point in the measurement <code>logbook</code>, at the time it happened, for
+annotations on Grafana graphs ("Replaced the EC probe" right where the EC line jumps):</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Name</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>tag</td>
+<td><code>entry_id</code></td>
+<td>the entry's id (keeps two entries at the same moment apart)</td>
+</tr>
+<tr>
+<td>tag</td>
+<td><code>category</code>, <code>source</code>, <code>experiment_id</code></td>
+<td></td>
+</tr>
+<tr>
+<td>field</td>
+<td><code>text</code>, <code>author</code>, <code>subject</code>, <code>capture_id</code></td>
+<td>text (empty when not set)</td>
+</tr>
+<tr>
+<td>field</td>
+<td><code>photo_count</code></td>
+<td>integer</td>
+</tr>
+<tr>
+<td>field</td>
+<td><code>edited</code></td>
+<td>1 if the entry was edited</td>
+</tr>
+<tr>
+<td>field</td>
+<td><code>deleted</code></td>
+<td>1 for a deleted entry: show only <code>deleted = 0</code></td>
+</tr>
+</tbody>
+</table>
+<p>Entries are sent when written, and again whenever they change (edited, deleted, restored, a photo
+added), replacing their point. If an edit moved an entry (another time, category or
+experiment), its point at the old place is sent again with <code>deleted = 1</code>, so a filter on
+<code>deleted = 0</code> never shows it twice. For a Grafana annotation query (InfluxDB 3 SQL):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="k">time</span><span class="p">,</span><span class="w"> </span><span class="n">category</span><span class="p">,</span><span class="w"> </span><span class="nb">text</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">logbook</span>
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">deleted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">experiment_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'LETTUCE003'</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="err">$</span><span class="n">__timeFilter</span><span class="p">(</span><span class="k">time</span><span class="p">)</span>
+</code></pre></div>
+<h3 id="s3-layout">S3 layout<a class="headerlink" href="#s3-layout" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>s3://&lt;bucket&gt;/&lt;prefix&gt;/images/&lt;experiment&gt;/&lt;YYYYMMDD&gt;/&lt;capture_id&gt;/&lt;camera&gt;_&lt;stream&gt;.png
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>s3://&lt;bucket&gt;/&lt;prefix&gt;/images/&lt;experiment&gt;/&lt;YYYYMMDD&gt;/&lt;capture_id&gt;/&lt;camera&gt;_metadata.json
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>s3://&lt;bucket&gt;/&lt;prefix&gt;/logbook/&lt;YYYYMMDD&gt;/&lt;file&gt;.jpg
+<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>s3://&lt;bucket&gt;/&lt;prefix&gt;/database/hortis-&lt;YYYYMMDD-HHMM&gt;.db
+</code></pre></div>
+<p>Logbook photos are uploaded like images, under the same path as on the Pi, and their
+<code>s3_key</code> is recorded. A photo removed before it was uploaded stays local only; one removed after
+stays on S3. Logbook photos aren't archived.</p>
+<p>The image keys are the local <code>file_path</code> under the prefix (default <code>hortis</code>), so the bucket
+mirrors <code>data/images/</code>. After uploading an image, the plugin records the full location in the
+image's <code>s3_key</code> (<code>s3://my-bucket/hortis/images/...</code>). The database copies on S3 are
+consistent snapshots (like <strong>Download database</strong>) and include <code>s3_key</code> for every image sent so
+far, so a database copy plus the bucket is a complete off-site record.</p>
+<p>S3 database copies are never deleted by HORTIS. Set a lifecycle rule on the <code>database/</code> prefix
+in S3 if you want old ones removed.</p>
+<h3 id="credentials">Credentials<a class="headerlink" href="#credentials" title="Permanent link">&para;</a></h3>
+<p>Keys are entered in the plugin's settings and stored as secrets (<code>config/plugins/cloud_sync/secrets.json</code>,
+mode 600; the page never shows them again). Leave the AWS keys empty to use the Pi's own AWS
+configuration (<code>~/.aws/credentials</code>). A dedicated IAM user needs only:</p>
+<ul>
+<li><code>s3:PutObject</code> on the bucket's objects, for uploads;</li>
+<li><code>s3:GetObject</code> on the bucket's objects, for viewing archived images through short-lived links
+  and for the size check before archiving (the HEAD request is covered by <code>GetObject</code>);</li>
+<li>optionally <code>s3:ListBucket</code> on the bucket: without it, S3 answers 403 instead of 404 for a
+  missing object, so archiving reports "errors" instead of "not uploaded yet".</li>
+</ul>
+<h2 id="archiving-images">Archiving images<a class="headerlink" href="#archiving-images" title="Permanent link">&para;</a></h2>
+<p>Images are what fills the drive. Archiving removes local image files <strong>that are safely on S3</strong>,
+one experiment at a time, and keeps everything else.</p>
+<p>On the Data page, choose <strong>Archive images</strong> on an experiment's row (or "Archive them" for images
+recorded without an experiment). The dialog shows:</p>
+<ul>
+<li>how many images are on this drive and their size;</li>
+<li>how many of those are already uploaded (only these can be archived);</li>
+<li>uploads still waiting, if cloud sync hasn't caught up;</li>
+<li><strong>Download images first (zip)</strong>, if you want a copy outside S3;</li>
+<li><strong>Delete N local copies</strong>, which asks for confirmation and then shows progress, with <strong>Stop</strong>.</li>
+</ul>
+<p>For each image, before deleting the local file, HORTIS asks S3 for the object at the image's
+key (a HEAD request) and compares its size with the local file. It only deletes when the
+object exists and the sizes match. Otherwise the image is kept and counted:</p>
+<table>
+<thead>
+<tr>
+<th>Result</th>
+<th>Meaning</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>archived</td>
+<td>local file removed, <code>archived_at</code> set</td>
+<td>nothing</td>
+</tr>
+<tr>
+<td>not uploaded yet</td>
+<td>no S3 copy (or sync hasn't reached it)</td>
+<td>wait for cloud sync, then archive again</td>
+</tr>
+<tr>
+<td>mismatched</td>
+<td>S3 copy has a different size</td>
+<td>check that object in S3; the local file is kept</td>
+</tr>
+<tr>
+<td>errors</td>
+<td>S3 couldn't be asked (network, permissions)</td>
+<td>see the message, fix, run again</td>
+</tr>
+</tbody>
+</table>
+<p>Running it again is always safe; it only looks at images that are still local.</p>
+<p><strong>After archiving:</strong></p>
+<ul>
+<li>The rows in <code>images</code> stay, with <code>s3_key</code> and <code>archived_at</code>, so captures still list their
+  images and analysis queries still find them.</li>
+<li>On the Data page, archived thumbnails load from S3 through a link that is valid for 10
+  minutes (<code>/plugins/cloud_sync/image/&lt;id&gt;</code>). <code>/api/images/&lt;id&gt;</code> answers 410 Gone.</li>
+<li>The <code>&lt;camera&gt;_metadata.json</code> files (calibration) stay on the drive.</li>
+<li><strong>Images (zip)</strong> contains only local images. Its <code>images.json</code> still lists the archived ones
+  with their S3 keys.</li>
+</ul>
+<p>There is no "un-archive" button. To bring images back, copy them from S3 into the same paths
+(<code>aws s3 sync s3://&lt;bucket&gt;/&lt;prefix&gt;/images/LETTUCE003 data/images/LETTUCE003</code>); they will
+show locally again only after their <code>archived_at</code> is cleared in the database, which is usually
+unnecessary for analysis.</p>
+<p>Archiving needs the S3 target turned on with a bucket set; without it the button explains what
+to set up.</p>
+<h2 id="backups-and-safety">Backups and safety<a class="headerlink" href="#backups-and-safety" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Where</th>
+<th>When</th>
+<th>Removed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Local database backups</td>
+<td><code>data/backups/</code> (or the <strong>Backup folder</strong> in Settings → System)</td>
+<td>daily at <strong>Backup time</strong> (03:15); at start-up if the last one is older than 26 h; <strong>Back up now</strong>; before every schema upgrade (<code>-before-v2</code>)</td>
+<td>daily ones beyond <strong>Keep</strong> (7) are rotated out; the others only when you delete them</td>
+</tr>
+<tr>
+<td>S3 database copies</td>
+<td><code>s3://&lt;bucket&gt;/&lt;prefix&gt;/database/</code></td>
+<td>every <strong>Database backup</strong> hours, with S3 on</td>
+<td>never by HORTIS</td>
+</tr>
+<tr>
+<td>S3 image copies</td>
+<td>the bucket</td>
+<td>as cloud sync catches up</td>
+<td>never by HORTIS</td>
+</tr>
+</tbody>
+</table>
+<p>Backups are made with SQLite's online backup, so they are consistent while HORTIS records,
+and each one is checked after it is written. Settings → System → <strong>Database backups</strong> lists them
+with Download and Delete. Delete them there to free space; HORTIS keeps working without them,
+but the banner reports when no recent daily backup exists. For protection against the data drive
+failing, set the backup folder to a different drive.</p>
+<p>The health monitor checks the data every minute and shows a banner on every page when:</p>
+<ul>
+<li>free space is low (below <strong>Warn</strong> 10 GB / <strong>Critical</strong> 2 GB). <strong>Recording never stops</strong>; the
+  banner suggests setting up cloud sync, or archiving once S3 is ready;</li>
+<li>the database can't be written, or fails its integrity check (at start-up and daily);</li>
+<li>the database file disappeared while HORTIS ran (a new empty one is created at once so
+  recording continues), or couldn't be opened at start-up (it is renamed
+  <code>hortis.db.damaged-&lt;time&gt;</code> and a new one is started);</li>
+<li>the last backup failed, or there has been no daily backup for two days.</li>
+</ul>
+<p>Restoring a backup: <a href="../guide/storage/#restoring-a-backup">Storage and backups → Restoring a backup</a>.</p>
+<h2 id="how-much-space-it-takes">How much space it takes<a class="headerlink" href="#how-much-space-it-takes" title="Permanent link">&para;</a></h2>
+<p>Rough sizes, so you can plan:</p>
+<ul>
+<li><strong>Database</strong>: about 1–2 MB a day at the default logging rates, all tables together. A reading
+  row is a few hundred bytes; one node at the default 60 s interval stores 1,440 a day. Setting a
+  node's interval to 0 (every message, about one per second) stores 86,400 a day, tens of MB.
+  Switch events are a handful of rows per switch per day; the motion pose only logs while the
+  gantry moves.</li>
+<li><strong>Images</strong>: by far the largest. Multiply waypoints × captures per day × size per capture. One
+  RGB-D capture (an RGB PNG of a few MB plus a 16-bit depth PNG of one or two MB) is roughly
+  2–5 MB, so 3 waypoints every hour is about 150–350 MB a day, 1–2.5 GB a week.</li>
+</ul>
+<p>The Storage panel in Settings → System shows the current split (images, database, backups,
+other) and the free space. The banner estimates how many days are left at the last week's image
+rate.</p>
+<h2 id="life-of-a-record">Life of a record<a class="headerlink" href="#life-of-a-record" title="Permanent link">&para;</a></h2>
+<p>An image, from capture to cloud:</p>
+<ol>
+<li>A routine reaches waypoint 3 and starts capture <code>20261216-140002-a1b2c3</code>, tagged with the
+   active experiment <code>LETTUCE003</code>.</li>
+<li>The camera plugin gets the synchronised streams from campi and writes
+   <code>images/LETTUCE003/20261216/20261216-140002-a1b2c3/top_rgb.png</code>, <code>top_depth.png</code> and
+   <code>top_metadata.json</code>. It adds two rows to <code>images</code>; at the same moment the other providers
+   store switch states, sensor values and the pose in <code>capture_items</code>.</li>
+<li>Within a minute or so, cloud sync sends the capture to InfluxDB as a <code>capture</code> point (with its
+   capture id, the image paths and the values taken with it), and uploads both PNGs and the metadata to
+   <code>s3://&lt;bucket&gt;/hortis/images/LETTUCE003/...</code> and sets each image's <code>s3_key</code>.</li>
+<li>At 03:15 the night's backup includes those rows. With S3 on, the next database copy to S3 does
+   too.</li>
+<li>Weeks later, the drive fills up and the banner suggests archiving. <strong>Archive images</strong> on
+   LETTUCE003 checks each PNG on S3, deletes the local file, and sets <code>archived_at</code>. The rows,
+   the metadata JSON and the sensor values stay on the Pi.</li>
+<li>For analysis, you download the database and fetch the images from S3 with their <code>s3_key</code>.</li>
+</ol>
+<p>A reading follows a shorter path: stored in <code>readings</code> → sent to InfluxDB on the next round →
+included in backups. It is never removed automatically.</p>
+<h2 id="questions">Questions<a class="headerlink" href="#questions" title="Permanent link">&para;</a></h2>
+<p><strong>Can I delete an experiment?</strong> Not from the page. Records are tagged, not owned, and deleting
+them is rarely what you want on a research platform. To remove data, archive its images, or
+delete rows yourself with <code>sqlite3</code> while HORTIS is stopped (back up first).</p>
+<p><strong>I forgot to start an experiment. Can I re-tag records?</strong> Yes, with SQL, while HORTIS is
+stopped. For example, to move everything recorded without an experiment since a date:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="k">UPDATE</span><span class="w"> </span><span class="n">readings</span><span class="w">       </span><span class="k">SET</span><span class="w"> </span><span class="n">experiment_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'LETTUCE003'</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">experiment_id</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="k">time</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="s1">'2026-12-01'</span><span class="p">;</span>
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="k">UPDATE</span><span class="w"> </span><span class="n">switch_events</span><span class="w">  </span><span class="k">SET</span><span class="w"> </span><span class="n">experiment_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'LETTUCE003'</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">experiment_id</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="k">time</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="s1">'2026-12-01'</span><span class="p">;</span>
+<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="k">UPDATE</span><span class="w"> </span><span class="n">capture_events</span><span class="w"> </span><span class="k">SET</span><span class="w"> </span><span class="n">experiment_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'LETTUCE003'</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">experiment_id</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="k">time</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="s1">'2026-12-01'</span><span class="p">;</span>
+<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="k">UPDATE</span><span class="w"> </span><span class="n">images</span><span class="w">         </span><span class="k">SET</span><span class="w"> </span><span class="n">experiment_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'LETTUCE003'</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">experiment_id</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="k">time</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="s1">'2026-12-01'</span><span class="p">;</span>
+</code></pre></div>
+<p>The image files stay in <code>images/no_experiment/...</code>; their <code>file_path</code> still points there, which
+is fine. Rows already sent to InfluxDB keep their old tag there.</p>
+<p><strong>My single atmino's old readings say <code>atmino</code>. Can they carry its new hostname?</strong> Yes, with
+SQL while HORTIS is stopped (back up first), once the node runs the new firmware:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="k">UPDATE</span><span class="w"> </span><span class="n">readings</span><span class="w"> </span><span class="k">SET</span><span class="w"> </span><span class="n">device_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'atmino-room1'</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">kind</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'environment'</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">device_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'atmino'</span><span class="p">;</span>
+</code></pre></div>
+<p>Then remove the <code>atmino</code> row from the plugin's Nodes list. Capture items keep the provider
+name <code>atmino</code>; InfluxDB keeps the old tag on points already sent.</p>
+<p><strong>Two experiments at once?</strong> One is active at a time. If two trials share the platform, use one
+experiment and describe the treatments in its description, or tell them apart by waypoint
+(<code>location</code>) or switch in analysis.</p>
+<p><strong>Is the MQTT data stored if HORTIS is off?</strong> No. The nodes publish live and HORTIS stores what
+it receives. Readings resume when it starts again; there will be a gap.</p>
+<p><strong>Is the database ever sent anywhere I didn't set up?</strong> No. Data leaves the Pi only through the
+targets you turn on in cloud_sync, and through downloads you make.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../API/" class="md-footer__link md-footer__link--prev" aria-label="Previous: HTTP API">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                HTTP API
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../ARCHITECTURE/" class="md-footer__link md-footer__link--next" aria-label="Next: Architecture">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Architecture
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      HORTIS · Horticultural Observation and Robotics
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/Horticultural-Observation-and-Robotics" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "navigation.footer", "navigation.instant", "toc.follow", "search.highlight", "search.suggest", "content.code.copy", "content.action.edit"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
