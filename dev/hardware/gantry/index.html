@@ -2077,6 +2077,10 @@ limits, limit switches, homing, soft limits, and stopping by itself if HORTIS go
 <td>USB (<code>/dev/ttyACM0</code>)</td>
 </tr>
 <tr>
+<td>Version</td>
+<td><strong>kiichigo 2.x</strong> (HORTIS installs the library 2.0.0): see <a href="../../getting-started/platforms/#compatible-versions">Compatible versions</a></td>
+</tr>
+<tr>
 <td>Documentation</td>
 <td><a href="https://mohas95.github.io/kiichigoMotion/">kiichigo motion docs</a>: board reference, schematic, first power-up, tuning</td>
 </tr>
@@ -2100,13 +2104,16 @@ directions and the maximum speed and acceleration of each axis are set in the fi
 gantry may go) and a speed fraction of those maxima.</p>
 <h2 id="setting-it-up">Setting it up<a class="headerlink" href="#setting-it-up" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>Firmware:</strong> build and flash kiichigoMotion, then go through its
+<li><strong>Firmware:</strong> flash the controller with the firmware of the kiichigo release HORTIS uses,
+   <a href="https://github.com/mohas95/kiichigoMotion/releases/tag/v2.0.0">v2.0.0</a>: the
+   <code>kiichigoMotion-2.0.0-&lt;board&gt;.uf2</code> for your Pico (hold BOOTSEL while plugging it in, then copy
+   the file to the drive that appears). Then go through its
    <a href="https://mohas95.github.io/kiichigoMotion/">first power-up checklist</a> (units, directions,
    homing) with its own examples, before HORTIS drives it.</li>
 <li><strong>Python library:</strong> HORTIS's install script installs the <code>kiichigo</code> library from the same
-   repository (see <a href="../../getting-started/install/#the-kiichigo-library">Install → The kiichigo library</a>).
-   Use the <strong>same version as the firmware</strong>: the library refuses a controller whose protocol
-   version differs.</li>
+   release (see <a href="../../getting-started/install/#the-kiichigo-library">Install → The kiichigo library</a>).
+   Firmware and library must come from the <strong>same release</strong>: the library refuses a controller
+   whose protocol version differs.</li>
 <li><strong>Connect:</strong> plug the controller in by USB; it appears as <code>/dev/ttyACM0</code> (<code>ls /dev/ttyACM*</code>).
    HORTIS's user must be in the <code>dialout</code> group (the install script does it).</li>
 <li><strong>In HORTIS:</strong> enable <strong>Motion platform</strong>, set the <strong>port</strong> and the <strong>workspace limits</strong> of your

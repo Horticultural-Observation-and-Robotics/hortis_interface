@@ -1885,10 +1885,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#unreleased" class="md-nav__link">
+  <a href="#110-2026-12-17" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Unreleased
+        1.1.0 (2026-12-17)
       
     </span>
   </a>
@@ -1979,10 +1979,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#unreleased" class="md-nav__link">
+  <a href="#110-2026-12-17" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Unreleased
+        1.1.0 (2026-12-17)
       
     </span>
   </a>
@@ -2037,12 +2037,39 @@
 
 
 <h1 id="changes">Changes<a class="headerlink" href="#changes" title="Permanent link">&para;</a></h1>
-<h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
+<h2 id="110-2026-12-17">1.1.0 (2026-12-17)<a class="headerlink" href="#110-2026-12-17" title="Permanent link">&para;</a></h2>
+<p><strong>Explicit versions of the projects HORTIS works with.</strong> HORTIS now installs a fixed, tested
+version of the motion library (kiichigo 2.0.0), the docs list which kiichigo, campi and sensor
+firmware versions go with each HORTIS, and the panels warn about a mismatch. A new icon.</p>
+<p><strong>When updating:</strong> <code>sudo bash scripts/install.sh</code> installs kiichigo 2.0.0. Then flash the motion
+controller with <code>kiichigoMotion-2.0.0-&lt;board&gt;.uf2</code> from the
+<a href="https://github.com/mohas95/kiichigoMotion/releases/tag/v2.0.0">kiichigoMotion v2.0.0 release</a>, and
+check the motion positions (below).</p>
 <ul>
-<li><strong>A new icon</strong> (the leaf in braces) in the browser tab, for the web page and the documentation
-  site: <code>hortis/web/static/img/</code> (<code>favicon.ico</code> with 16, 32 and 48 px, <code>icon-192.png</code>, and
-  <code>apple-touch-icon.png</code> for a phone's home screen).</li>
+<li><strong>Pinned kiichigo version.</strong> The installer, the Motion platform's <strong>Install / update</strong> button
+  and the automatic tests now install <strong>kiichigo 2.0.0</strong> (its first release, tag <code>v2.0.0</code>)
+  instead of whatever kiichigoMotion's development branch held at the time. The version is set in
+  <code>hortis/plugins/motion/KIICHIGO_VERSION</code>; <code>--kiichigo-ref</code> (or <code>--ref</code> on the plugin's script)
+  still installs another one, such as <code>main</code>.</li>
+<li><strong>Check your motion positions after flashing the 2.0.0 firmware.</strong> HORTIS converts nothing;
+  this is about the controller firmware. Firmware built before kiichigo's drive-train fix used
+  the wrong pulley and lead-screw sizes, so every x/y move went 1.2 times as far as asked, and
+  every z move 4 times. With 2.0.0, positions are true millimetres. So:</li>
+<li>waypoints and workspace limits you found by <strong>jogging the gantry with the old firmware</strong>
+    now stop short of the same spots: multiply x and y by 1.2 and z by 4 (a waypoint saved at
+    x = 100 becomes 120);</li>
+<li>values you <strong>measured on the frame</strong>, or set up with the 2.0.0 firmware, are right as they are.</li>
 </ul>
+<p>To check: home, jog x by 100 and measure that the gantry moved 100 mm.
+- <strong>Compatible versions</strong> table in the docs (Getting started → Supported platforms): which
+  kiichigo, campi, atmino and nutrino versions go with this HORTIS. The release notes repeat it.
+- <strong>Version warnings:</strong> the Motion platform panel warns when the installed kiichigo isn't 2.x (a Pi
+  that installed it before this change reports 0.2.0), and the Cameras panel warns when a campi
+  server isn't 1.x (read from its <code>/server</code>). The motion state also reports the installed kiichigo
+  version and the controller's protocol version.
+- <strong>A new icon</strong> (the leaf in braces) in the browser tab, for the web page and the documentation
+  site: <code>hortis/web/static/img/</code> (<code>favicon.ico</code> with 16, 32 and 48 px, <code>icon-192.png</code>, and
+  <code>apple-touch-icon.png</code> for a phone's home screen).</p>
 <h2 id="100-2026-12-16">1.0.0 (2026-12-16)<a class="headerlink" href="#100-2026-12-16" title="Permanent link">&para;</a></h2>
 <p>First stable release. Supported platforms: Raspberry Pi OS Bookworm or later, 64-bit, Python 3.11+
 (see Getting started → Supported platforms in the docs). Changes since 0.1.0:</p>

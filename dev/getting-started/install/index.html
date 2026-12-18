@@ -2221,14 +2221,19 @@ the <strong>kiichigoMotion</strong> repository (<code>host/python</code>), next 
 on PyPI, so the motion plugin's install script (run by <code>scripts/install.sh</code>, or the Motion
 platform card's <strong>Install / update</strong> button) fetches the repository:</p>
 <ul>
+<li><strong>Which version:</strong> the one this HORTIS release was tested with, written in
+  <code>hortis/plugins/motion/KIICHIGO_VERSION</code> (now <strong>2.0.0</strong>, the tag <code>v2.0.0</code>). See
+  <a href="../platforms/#compatible-versions">Compatible versions</a>.</li>
 <li><strong>First run:</strong> clones <code>https://github.com/mohas95/kiichigoMotion.git</code> into
-  <code>vendor/kiichigoMotion</code> (git-ignored) and installs <code>vendor/kiichigoMotion/host/python</code> into
-  the venv.</li>
-<li><strong>Later runs:</strong> fetch and fast-forward that checkout, then reinstall the package, so
-  <code>sudo bash scripts/install.sh</code>, or the button, also updates kiichigo.</li>
-<li>It prints the version it installed (<code>git describe</code>, e.g. <code>v1.0.0-3-gad46bac</code>) and the
-  protocol version. <strong>Flash the firmware from the same version</strong>: <code>kiichigo.Controller</code> refuses
-  a controller whose protocol version differs, and the motion panel then shows that error.</li>
+  <code>vendor/kiichigoMotion</code> (git-ignored), checks out that tag, and installs
+  <code>vendor/kiichigoMotion/host/python</code> into the venv.</li>
+<li><strong>Later runs:</strong> fetch, check out the tested version again (a new HORTIS release may move it),
+  and reinstall the package. So updating HORTIS also updates kiichigo when needed.</li>
+<li>It prints the version it installed (<code>git describe</code>, e.g. <code>v2.0.0</code>) and the protocol version.
+  <strong>Flash the firmware from the same release</strong> (<code>kiichigoMotion-2.0.0-&lt;board&gt;.uf2</code> on its
+  <a href="https://github.com/mohas95/kiichigoMotion/releases">releases page</a>): <code>kiichigo.Controller</code>
+  refuses a controller whose protocol version differs, and the motion panel then shows that
+  error.</li>
 </ul>
 <table>
 <thead>
@@ -2240,7 +2245,7 @@ platform card's <strong>Install / update</strong> button) fetches the repository
 <tbody>
 <tr>
 <td><code>--kiichigo-ref REF</code></td>
-<td>pin a tag, branch or commit (e.g. the one you flashed). A tag or commit stays fixed on later runs until you pass another <code>--kiichigo-ref</code>; a branch is followed. Versions before the Python library existed (e.g. <code>v1.0.0</code>) are refused with a message.</td>
+<td>install another tag, branch or commit instead, e.g. <code>main</code> to follow kiichigo's development. A branch is pulled on each run that passes it. Runs without the option (and the button) go back to the tested version. Versions before the Python library existed (e.g. <code>v1.0.0</code>) are refused with a message.</td>
 </tr>
 <tr>
 <td><code>--kiichigo-repo URL</code></td>
@@ -2257,8 +2262,8 @@ platform card's <strong>Install / update</strong> button) fetches the repository
 </tbody>
 </table>
 <p>The same options work on the plugin's script directly, without the <code>kiichigo-</code> prefix:
-<code>bash hortis/plugins/motion/install.sh --ref v1.1.0</code> (the button always runs it without
-options: it follows the branch, or stays on the version you pinned). By hand without the script:
+<code>bash hortis/plugins/motion/install.sh --ref main</code> (the button always runs it without
+options, so it installs the tested version). By hand without the script:
 <code>venv/bin/pip install &lt;kiichigoMotion checkout&gt;/host/python</code>, or <code>pip install -e ...</code> while developing
 the library.</p>
 <h2 id="manual-install">Manual install<a class="headerlink" href="#manual-install" title="Permanent link">&para;</a></h2>

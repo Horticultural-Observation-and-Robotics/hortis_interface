@@ -1866,6 +1866,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#versions-of-the-other-projects" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Versions of the other projects
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#automatic-tests" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2078,6 +2089,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#versions-of-the-other-projects" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Versions of the other projects
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#automatic-tests" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2210,7 +2232,7 @@
 <h1 id="releasing-and-maintaining">Releasing and maintaining<a class="headerlink" href="#releasing-and-maintaining" title="Permanent link">&para;</a></h1>
 <p>For maintainers of hortis_interface. To install or update HORTIS, see
 the <a href="https://horticultural-observation-and-robotics.github.io/hortis_interface/latest/getting-started/install/">installation guide</a>.</p>
-<p><strong>Contents:</strong> <a href="#versions">Versions</a> · <a href="#automatic-tests">Automatic tests</a> ·
+<p><strong>Contents:</strong> <a href="#versions">Versions</a> · <a href="#versions-of-the-other-projects">Versions of the other projects</a> · <a href="#automatic-tests">Automatic tests</a> ·
 <a href="#releasing-a-new-version">Releasing a new version</a> · <a href="#when-a-release-fails">When a release fails</a> ·
 <a href="#publishing-an-existing-tag">Publishing an existing tag</a> · <a href="#how-the-workflows-work">How the workflows work</a></p>
 <h2 id="versions">Versions<a class="headerlink" href="#versions" title="Permanent link">&para;</a></h2>
@@ -2247,6 +2269,50 @@ and <code>pyproject.toml</code> reads it from there.</p>
 Say in <code>CHANGES.md</code> if a version adds one.</p>
 <p>The plugin API has its own number, <code>API_VERSION</code> in <code>hortis/plugin_api.py</code>. Raise it only when
 plugins written for the old one would break, and that is a major HORTIS version too.</p>
+<h2 id="versions-of-the-other-projects">Versions of the other projects<a class="headerlink" href="#versions-of-the-other-projects" title="Permanent link">&para;</a></h2>
+<p>HORTIS works with four projects that have their own releases. Each HORTIS release states which
+versions it works with, in the <a href="https://horticultural-observation-and-robotics.github.io/hortis_interface/latest/getting-started/platforms/#compatible-versions">Compatible versions</a>
+table (<code>docs/getting-started/platforms.md</code>), and its release notes repeat it.</p>
+<table>
+<thead>
+<tr>
+<th>Project</th>
+<th>How HORTIS depends on it</th>
+<th>Where its version is set</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>kiichigo</strong></td>
+<td>HORTIS installs its Python library</td>
+<td><code>hortis/plugins/motion/KIICHIGO_VERSION</code>: install.sh, the Install / update button and the CI install that tag (<code>v</code> + the version). The motion panel warns about another major version.</td>
+</tr>
+<tr>
+<td><strong>campi</strong></td>
+<td>its HTTP API, over the network</td>
+<td><code>CAMPI_MAJOR</code> in <code>hortis/plugins/camera/__init__.py</code>: the cameras panel warns about another major version.</td>
+</tr>
+<tr>
+<td><strong>atmino</strong>, <strong>nutrino</strong></td>
+<td>their MQTT topics and messages</td>
+<td>nothing to pin: the plugins read every message layout since 0.2.0.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>When kiichigo releases a new version:</strong></p>
+<ul>
+<li><strong>Same major version</strong> (2.0.0 → 2.1.0): nothing has to change, HORTIS keeps working. To make new
+  installs use it, write the new version in <code>KIICHIGO_VERSION</code> and in the table, and push: the
+  tests then run against it on every push. Say so in CHANGES.md ("installs kiichigo 2.1.0").</li>
+<li><strong>New major version</strong> (3.0.0): its library API or protocol changed. Update the motion plugin
+  (and <code>tests/fake_kiichigo.py</code>, the fake controller the tests use) for it, then move
+  <code>KIICHIGO_VERSION</code> and the table, in a new minor or major HORTIS version. Users must then flash
+  the new firmware too: say so in CHANGES.md.</li>
+</ul>
+<p><code>tests/test_dependencies.py</code> checks that <code>KIICHIGO_VERSION</code>, the docs table and the warnings
+agree, so the two can't drift apart.</p>
+<p><strong>When campi or the sensor firmware change their API or messages:</strong> update the plugin, the
+table and the release notes' "Works with" line (in <code>.github/workflows/release.yml</code>) together.</p>
 <h2 id="automatic-tests">Automatic tests<a class="headerlink" href="#automatic-tests" title="Permanent link">&para;</a></h2>
 <p>Every push to <code>main</code> and every pull request runs <a href="https://github.com/Horticultural-Observation-and-Robotics/hortis_interface/blob/main/.github/workflows/tests.yml"><code>.github/workflows/tests.yml</code></a>:</p>
 <ul>
@@ -2265,7 +2331,9 @@ supported range changes, change the <code>python</code> list in the workflow and
 <code>pyproject.toml</code> together.</p>
 <h2 id="releasing-a-new-version">Releasing a new version<a class="headerlink" href="#releasing-a-new-version" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Change <code>__version__</code> in <code>hortis/__init__.py</code>.</li>
+<li>Change <code>__version__</code> in <code>hortis/__init__.py</code>. Check the
+   <a href="#versions-of-the-other-projects">versions of the other projects</a>: the table and
+   <code>KIICHIGO_VERSION</code> should name the versions you tested this release with.</li>
 <li>Add a section at the top of <code>CHANGES.md</code>, headed <code>## x.y.z (YYYY-MM-DD)</code>, for the changes since
    the last release (rename <code>## Unreleased</code> if you collected them there). It becomes the release
    notes, so write it for the people who run HORTIS, including anything they must do when

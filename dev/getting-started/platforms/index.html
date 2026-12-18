@@ -626,6 +626,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#compatible-versions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatible versions
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1994,6 +2005,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#compatible-versions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compatible versions
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2138,6 +2160,60 @@ hardware. Run the tests on your Pi after installing to check it (<a href="../../
 </table>
 <p>Sensor firmware older than 1.0.0 still works, but only one node of each kind (see
 <a href="../../guide/sensors/">Sensor nodes</a>).</p>
+<h2 id="compatible-versions">Compatible versions<a class="headerlink" href="#compatible-versions" title="Permanent link">&para;</a></h2>
+<p>The other projects HORTIS works with have their own versions. This table is for the HORTIS
+version these docs belong to (the menu next to the title switches version). All four projects
+use <a href="https://semver.org/">semantic versioning</a>: within one major version (2.x, 1.x), a newer
+release keeps working with the same HORTIS.</p>
+<table>
+<thead>
+<tr>
+<th>Project</th>
+<th>Works with</th>
+<th>Installed / recommended</th>
+<th>How HORTIS gets it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>kiichigo</strong> (motion library and controller firmware)</td>
+<td>2.x</td>
+<td><strong>2.0.0</strong></td>
+<td>HORTIS installs the library itself: the tag <code>v2.0.0</code> of <a href="https://github.com/mohas95/kiichigoMotion/releases">kiichigoMotion</a>. Flash the controller with the firmware of <strong>the same release</strong> (<code>kiichigoMotion-2.0.0-&lt;board&gt;.uf2</code>).</td>
+</tr>
+<tr>
+<td><strong>atmino</strong> firmware</td>
+<td>1.0.0 or later; 0.2.0 with one node only</td>
+<td>1.0.1</td>
+<td>flashed on each node (<a href="https://github.com/Horticultural-Observation-and-Robotics/atmino_pico_firmware/releases">releases</a>); HORTIS reads its MQTT messages</td>
+</tr>
+<tr>
+<td><strong>nutrino</strong> firmware</td>
+<td>1.0.0 or later; 0.2.0 with one node only</td>
+<td>1.0.1</td>
+<td>flashed on each node (<a href="https://github.com/Horticultural-Observation-and-Robotics/nutrino_pico_firmware/releases">releases</a>); HORTIS reads its MQTT messages and sends commands</td>
+</tr>
+<tr>
+<td><strong>campi</strong></td>
+<td>1.x</td>
+<td>the latest 1.x</td>
+<td>runs on each camera's Pi (<a href="https://github.com/mohas95/campi_server/releases">releases</a>); HORTIS uses its HTTP API</td>
+</tr>
+</tbody>
+</table>
+<p>What HORTIS checks, so a mismatch shows up as a clear message instead of odd behaviour:</p>
+<ul>
+<li><strong>kiichigo:</strong> the Motion platform panel warns when the installed library isn't 2.x. The
+  library itself refuses a controller whose protocol version differs from its own, and the panel
+  shows that error: flash the firmware from the same kiichigoMotion release as the library.</li>
+<li><strong>campi:</strong> the Cameras panel warns when a camera server isn't campi 1.x (it reads the version
+  from campi's <code>/server</code>).</li>
+<li><strong>atmino and nutrino:</strong> not checked: the firmware doesn't report its version over MQTT. The
+  plugins read both message layouts (0.2.0's and 1.0.0's).</li>
+</ul>
+<p>To try another kiichigo version, for example its development branch:
+<code>bash hortis/plugins/motion/install.sh --ref main</code>. The <strong>Install / update</strong> button always goes
+back to the version in this table.</p>
 
 
 
