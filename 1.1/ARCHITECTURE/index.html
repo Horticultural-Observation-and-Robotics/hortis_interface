@@ -1,0 +1,2966 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Horticulture Observation and Robotics Testbed for Intelligent Systems — the platform interface">
+      
+      
+      
+        <link rel="canonical" href="https://horticultural-observation-and-robotics.github.io/hortis_interface/1.1/ARCHITECTURE/">
+      
+      
+        <link rel="prev" href="../DATA/">
+      
+      
+        <link rel="next" href="../MIGRATION/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/favicon.ico">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Architecture - HORTIS</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/hortis.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#architecture" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="HORTIS" class="md-header__button md-logo" aria-label="HORTIS" data-md-component="logo">
+      
+  <img src="../assets/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            HORTIS
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Architecture
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Horticultural-Observation-and-Robotics/hortis_interface" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    hortis_interface
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../getting-started/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Getting started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../guide/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  User guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../hardware/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Hardware
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../plugins/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Plugins
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../developers/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Developers
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../changelog/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Changelog
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../ROADMAP/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Roadmap
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="HORTIS" class="md-nav__button md-logo" aria-label="HORTIS" data-md-component="logo">
+      
+  <img src="../assets/logo.svg" alt="logo">
+
+    </a>
+    HORTIS
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Horticultural-Observation-and-Robotics/hortis_interface" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    hortis_interface
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../getting-started/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/platforms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Supported platforms
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/first-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    First setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/updating/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Updating
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../guide/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User guide
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    User guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/dashboard/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The dashboard
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/switches/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Switches and schedules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/sensors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sensor nodes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/motion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Motion platform
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/cameras/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cameras
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/experiments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Experiments and captures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/logbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Logbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/cloud-sync/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cloud sync and archiving
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Storage and backups
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../hardware/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hardware
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Hardware
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hardware/atmino/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atmino environment node
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hardware/nutrino/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nutrino nutrient node
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hardware/gantry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Motion platform (kiichigo)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hardware/cameras/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cameras (campi)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hardware/plugs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Smart plugs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hardware/mqtt-broker/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MQTT broker
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../plugins/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plugins
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Plugins
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plugins/kasa/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kasa smart plugs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plugins/virtual_switches/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Virtual switches
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plugins/atmino/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atmino environment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plugins/nutrino/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nutrino nutrient tank
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plugins/motion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Motion platform
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plugins/camera/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cameras (campi)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plugins/cloud_sync/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cloud sync
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../developers/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developers
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developers
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PLUGINS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing plugins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../API/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HTTP API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DATA/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Overview
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-platform-object" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The platform object
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-services" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Core services
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Core services">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#settings-specs-coresettingspy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Settings specs (core/settings.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#plugin-manager-coreplugin_managerpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Plugin manager (core/plugin_manager.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#switch-service-coreswitchespy-and-schedules-coreschedulepy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Switch service (core/switches.py) and schedules (core/schedule.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#capture-service-corecapturepy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Capture service (core/capture.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#database-coredatabasepy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Database (core/database.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#health-monitor-and-backups-corehealthpy-corebackupspy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Health monitor and backups (core/health.py, core/backups.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#experiments-coreexperimentspy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Experiments (core/experiments.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#logbook-corelogbookpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Logbook (core/logbook.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mqtt-hub-coremqttpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MQTT hub (core/mqtt.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#event-bus-coreeventspy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Event bus (core/events.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#plugins" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Plugins
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Plugins">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-motion-plugin-in-more-detail" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The motion plugin in more detail
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#web-layer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Web layer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#threads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Threads
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#data-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Data model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#design-decisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Design decisions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#invariants" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Invariants
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cookbook" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cookbook
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../MIGRATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Moving from chip_interface
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../developers/releasing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Releasing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ROADMAP/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Overview
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-platform-object" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The platform object
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-services" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Core services
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Core services">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#settings-specs-coresettingspy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Settings specs (core/settings.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#plugin-manager-coreplugin_managerpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Plugin manager (core/plugin_manager.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#switch-service-coreswitchespy-and-schedules-coreschedulepy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Switch service (core/switches.py) and schedules (core/schedule.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#capture-service-corecapturepy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Capture service (core/capture.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#database-coredatabasepy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Database (core/database.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#health-monitor-and-backups-corehealthpy-corebackupspy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Health monitor and backups (core/health.py, core/backups.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#experiments-coreexperimentspy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Experiments (core/experiments.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#logbook-corelogbookpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Logbook (core/logbook.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mqtt-hub-coremqttpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MQTT hub (core/mqtt.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#event-bus-coreeventspy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Event bus (core/events.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#plugins" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Plugins
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Plugins">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-motion-plugin-in-more-detail" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The motion plugin in more detail
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#web-layer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Web layer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#threads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Threads
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#data-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Data model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#design-decisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Design decisions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#invariants" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Invariants
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cookbook" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cookbook
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/Horticultural-Observation-and-Robotics/hortis_interface/edit/main/docs/ARCHITECTURE.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">&para;</a></h1>
+<p>How HORTIS is put together, for anyone changing the code. For writing plugins only, read
+<a href="../PLUGINS/">PLUGINS.md</a>; for the HTTP API, <a href="../API/">API.md</a>.</p>
+<p><strong>Contents:</strong> <a href="#overview">Overview</a> · <a href="#the-platform-object">The platform object</a> ·
+<a href="#core-services">Core services</a> · <a href="#plugins">Plugins</a> · <a href="#web-layer">Web layer</a> ·
+<a href="#threads">Threads</a> · <a href="#data-model">Data model</a> · <a href="#design-decisions">Design decisions</a> ·
+<a href="#invariants">Invariants</a> · <a href="#cookbook">Cookbook</a></p>
+<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>                 browser (dashboard, switches, data, settings, plugin pages)
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>                    │  HTTP: pages + JSON API            ▲ Socket.IO: one "hortis" event,
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>                    ▼                                    │ {topic, data, time}
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a> ┌──────────────── hortis/web ────────────────────────────────────────────────┐
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a> │  pages.py  api.py  /plugins/&lt;name&gt;/... dispatch        events → socketio    │
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a> └────────────────────────────┬────────────────────────────────────────────────┘
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>                              │ platform.&lt;service&gt;
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a> ┌────────────────────────── hortis/core (Platform) ──────────────────────────┐
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a> │  plugins      switches      capture      experiments     mqtt      events   │
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a> │  (manager)    (engine)      (events)     (active id)     (hub)     (bus)    │
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a> │      │            │             │             │             │               │
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a> │      │            └─────────────┴──────┬──────┘             │               │
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a> │      │                             database (SQLite, WAL)    │               │
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a> └──────┼───────────────────────────────────────────────────────┼──────────────┘
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>        │ Context (hortis/plugin_api.py)                         │ one broker connection
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a> ┌──────▼───────────────────────────────────────────────────────▼──────────────┐
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a> │ kasa      atmino   nutrino    motion             camera        cloud_sync    │
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a> │ (asyncio) (MQTT)   (MQTT)     (kiichigo serial)  (campi HTTP)  (Influx, S3)  │
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a> └────┬─────────┬────────┬───────────┬──────────────────┬─────────────┬────────┘
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>      ▼         ▼        ▼           ▼                  ▼             ▼
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>   smart     atmino   nutrino    kiichigo board      campi Pi     the cloud
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>   plugs     Pico W   Pico W     (Pico 2, steppers)  (camera)
+</code></pre></div>
+<p>Three layers, each only calling the one below:</p>
+<ol>
+<li><strong>web</strong>: HTTP and Socket.IO. No logic beyond parsing requests and choosing status codes.</li>
+<li><strong>core</strong>: the services. No Flask imports except where an API needs the request object
+   (plugin routes run inside Flask requests).</li>
+<li><strong>plugins</strong>: hardware and integrations. They only see <code>hortis.plugin_api</code>.</li>
+</ol>
+<h2 id="the-platform-object">The platform object<a class="headerlink" href="#the-platform-object" title="Permanent link">&para;</a></h2>
+<p><code>core/platform.py</code> builds every service and wires them together:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">platform</span> <span class="o">=</span> <span class="n">Platform</span><span class="p">(</span><span class="n">config_dir</span><span class="p">,</span> <span class="n">data_dir</span><span class="p">)</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">platform</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>        <span class="c1"># MQTT, switch engine, discover + start enabled plugins</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">platform</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span>         <span class="c1"># plugins (reverse order), switch engine, MQTT</span>
+</code></pre></div>
+<p>There are no module-level globals anywhere: the web layer finds the platform in
+<code>app.extensions["hortis"]</code>, plugins reach it through their <code>Context</code>. Tests create several
+platforms in temporary folders.</p>
+<h2 id="core-services">Core services<a class="headerlink" href="#core-services" title="Permanent link">&para;</a></h2>
+<h3 id="settings-specs-coresettingspy">Settings specs (<code>core/settings.py</code>)<a class="headerlink" href="#settings-specs-coresettingspy" title="Permanent link">&para;</a></h3>
+<p>A setting is declared once: <code>{"type": "int", "default": 5, "min": 1, "live": True, ...}</code>.
+From that:</p>
+<ul>
+<li>the server validates and coerces input (<code>validate</code>), rejecting the whole change on any error
+  (<code>{field: message}</code> comes back to the form);</li>
+<li>stored files that no longer match (a plugin update changed a type) fall back to defaults
+  with a warning, never a crash (<code>load_stored</code>);</li>
+<li>the browser draws the form (<code>hortis.settingsForm</code> in <code>static/js/hortis.js</code>), including
+  tables for <code>list</code> settings with <code>fields</code>.</li>
+</ul>
+<p>Values are stored as plain JSON (<code>{"port": "/dev/ttyACM0"}</code>), without the UI metadata that
+chip_interface mixed in (<code>label/type/set_to</code>).</p>
+<h3 id="plugin-manager-coreplugin_managerpy">Plugin manager (<code>core/plugin_manager.py</code>)<a class="headerlink" href="#plugin-manager-coreplugin_managerpy" title="Permanent link">&para;</a></h3>
+<p>Discovery → definition checks → settings load → enable → instance → routes → <code>start()</code>.
+Disabling calls <code>stop()</code>, then <code>Context._shutdown()</code>, which stops the plugin's threads and
+undoes every registration (switches, capture providers, MQTT subscriptions). Plugins can't leak
+resources across restarts, which was the main source of bugs in chip_interface's
+<code>reload_routine</code> functions.</p>
+<p>Settings changes: if every changed setting is <code>live</code>, the running instance gets
+<code>settings_changed(names)</code>; otherwise the plugin is restarted with a fresh instance. A
+<code>plugin.&lt;name&gt;.settings</code> event tells open pages.</p>
+<p>Plugin routes are <strong>dispatched</strong>, not registered as Flask blueprints:
+<code>/plugins/&lt;name&gt;/&lt;path&gt;</code> looks up the running instance's <code>Routes</code> (a werkzeug <code>Map</code>). Flask
+can't add blueprints after the first request, and this way a plugin's endpoints appear and
+disappear with it.</p>
+<p>A status thread calls every running plugin's <code>status()</code> every 2 s and publishes
+<code>plugin.&lt;name&gt;.status</code> when it changed.</p>
+<p><strong>Install scripts</strong> (<code>core/installer.py</code>): a plugin's <code>install_script</code> runs from the Settings
+page as a background job: one at a time, output kept (3000 lines) and polled by the page,
+30-minute limit. Scripts run as the server's user unless the plugin sets <code>install_needs_root</code>
+(then <code>sudo -n</code>). The environment carries <code>HORTIS_DIR</code>, <code>HORTIS_VENV</code>, <code>HORTIS_USER</code>;
+<code>scripts/plugin_lib.sh</code> recomputes them when sudo has stripped them and always runs pip/git as
+the venv's owner. When a successful install touched packages already in <code>sys.modules</code>, the
+record gets <code>restart_needed</code>; <code>POST /api/system/restart</code> then exits under systemd
+(<code>Restart=always</code> starts it again). <code>scripts/install.sh</code> calls the same plugin scripts, so the
+command line and the buttons can't drift apart.</p>
+<h3 id="switch-service-coreswitchespy-and-schedules-coreschedulepy">Switch service (<code>core/switches.py</code>) and schedules (<code>core/schedule.py</code>)<a class="headerlink" href="#switch-service-coreswitchespy-and-schedules-coreschedulepy" title="Permanent link">&para;</a></h3>
+<p>A switch is anything with <code>read()</code> and <code>write(on)</code>. The service owns everything else:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>          ┌─────────────── tick() every 1 s ───────────────┐
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>          │ for each switch (not busy):                     │
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>          │   want = override.state  if override active     │
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>          │        = is_on(schedule) if mode == auto        │
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>          │        = None            if manual              │
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>          │   want ≠ commanded              → write          │
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>          │   state ≠ want, retry_s passed  → write again    │
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>          │   poll due (poll_s)             → read           │
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>          └────────────── I/O in a 4-thread pool ───────────┘
+</code></pre></div>
+<ul>
+<li>one I/O call per switch at a time (<code>busy</code>), so a dead plug can't pile up calls;</li>
+<li>manual commands go through the same pool and wait for the result (10 s);</li>
+<li>an override is <code>{state, until}</code> where <code>until</code> is the schedule's next change: the engine
+  drops it once passed;</li>
+<li>every observed or commanded change is logged in <code>switch_events</code> with its source.</li>
+</ul>
+<p><code>schedule.py</code> is pure: <code>is_on(blocks, datetime)</code>, <code>next_change</code>, <code>expand_triggers</code>,
+<code>due_trigger</code>. Local naive datetimes, minute resolution for <code>next_change</code>. The browser has a
+mirror of <code>is_on</code> in <code>hortis.js</code> to draw the strips; keep the two in step.</p>
+<h3 id="capture-service-corecapturepy">Capture service (<code>core/capture.py</code>)<a class="headerlink" href="#capture-service-corecapturepy" title="Permanent link">&para;</a></h3>
+<p><code>capture(trigger, location, run_id)</code> creates the <code>capture_events</code> row, runs every provider in
+a thread pool <strong>in parallel</strong> (each with its own timeout measured from the start), stores each
+result in <code>capture_items</code>, and sets the status (<code>ok</code>, <code>partial</code>, <code>failed</code>). One capture at a
+time (a lock). Providers that save files get <code>request.image_dir</code> and record each file with
+<code>request.add_image(...)</code>.</p>
+<p>Built-in providers: <code>switches</code> (core), <code>atmino.&lt;node&gt;</code>, <code>nutrino.&lt;node&gt;</code> (one per sensor node;
+just <code>atmino</code> / <code>nutrino</code> for a node on older firmware), <code>motion</code> (pose), <code>camera.&lt;key&gt;</code>
+per campi server.</p>
+<h3 id="database-coredatabasepy">Database (<code>core/database.py</code>)<a class="headerlink" href="#database-coredatabasepy" title="Permanent link">&para;</a></h3>
+<p>One SQLite file in WAL mode; each call opens its own connection, so any thread may call any
+method and readers never block writers. JSON payloads are stored as text; NaN becomes null.
+Times are UTC ISO strings. <code>rows_after(table, id)</code> + <code>sync_state</code> give incremental reads for
+cloud sync. Schema: see <a href="#data-model">Data model</a>.</p>
+<h3 id="health-monitor-and-backups-corehealthpy-corebackupspy">Health monitor and backups (<code>core/health.py</code>, <code>core/backups.py</code>)<a class="headerlink" href="#health-monitor-and-backups-corehealthpy-corebackupspy" title="Permanent link">&para;</a></h3>
+<p><code>HealthMonitor</code> runs every minute (and at once when plugins or cloud sync settings change):
+free space on the data drive against <code>disk_warn_gb</code> / <code>disk_critical_gb</code>, a heartbeat write,
+<code>PRAGMA quick_check</code> at start-up and daily, a recreated or moved-aside database, backup
+failures. Issues go to the <code>health</code> event and <code>GET /api/health</code>; <code>hortis.drawHealth</code> in
+<code>hortis.js</code> draws them as the banner on every page. Nothing in the monitor ever stops
+recording: low disk only warns, and the advice depends on whether cloud sync with S3 is set up.</p>
+<p><code>BackupService</code> copies the database daily (<code>backup_time</code>) with SQLite's online backup API into
+a <code>.part</code> file, renames it when complete, checks it, and keeps the newest <code>backup_keep</code> daily
+copies. <code>Database</code> calls it (<code>before_migrate</code>) before upgrading an existing file's schema.</p>
+<p><code>Database</code> also heals two failures: a file deleted while running is recreated on the next call
+(stale <code>-wal</code>/<code>-shm</code> files are removed first, they belong to the deleted database), and a file
+that can't be opened at start-up is renamed <code>hortis.db.damaged-&lt;time&gt;</code> and replaced. Both are
+reported by the monitor.</p>
+<h3 id="experiments-coreexperimentspy">Experiments (<code>core/experiments.py</code>)<a class="headerlink" href="#experiments-coreexperimentspy" title="Permanent link">&para;</a></h3>
+<p>The active experiment id lives in system settings. Records are tagged at write time by asking
+<code>experiments.active_id()</code>, so switching experiments restarts nothing.</p>
+<h3 id="logbook-corelogbookpy">Logbook (<code>core/logbook.py</code>)<a class="headerlink" href="#logbook-corelogbookpy" title="Permanent link">&para;</a></h3>
+<p><code>LogbookService</code> validates and stores entries (what people did and saw, and system events), keeps
+the version before each edit in the entry's <code>history</code>, hides rather than deletes, and stores
+photos under <code>data/logbook/&lt;day&gt;/</code>. Photo files are written before the entry: if one fails (too
+large, empty), nothing is kept. <code>system(text, subject)</code> is for HORTIS's own entries: it never
+raises (whatever reports to it must keep working) and drops the same text within 10 minutes.
+Writers: the health monitor (disk, database issues when they appear or get worse), and plugins
+through <code>ctx.logbook_entry()</code> (the motion plugin's E-STOP and alarms). Every change bumps the
+entry's <code>seq</code> (a table-wide change counter), which cloud sync follows to re-send edited
+entries.</p>
+<h3 id="mqtt-hub-coremqttpy">MQTT hub (<code>core/mqtt.py</code>)<a class="headerlink" href="#mqtt-hub-coremqttpy" title="Permanent link">&para;</a></h3>
+<p>One paho client (callback API v2) with <code>connect_async</code> + <code>loop_start</code>, automatic reconnects,
+resubscription on connect, topic-wildcard dispatch. Payloads are decoded once (JSON, text or
+bytes). Configured from system settings; reconfigured when they change.</p>
+<h3 id="event-bus-coreeventspy">Event bus (<code>core/events.py</code>)<a class="headerlink" href="#event-bus-coreeventspy" title="Permanent link">&para;</a></h3>
+<p><code>emit(topic, data)</code> calls in-process listeners and sends one Socket.IO message. It keeps the
+last message per topic (<code>remember=True</code>) for late pages (<code>GET /api/events/last</code>). Topic
+conventions: <code>switches</code>, <code>capture</code>, <code>experiment</code>, <code>mqtt</code>, <code>plugins</code>, <code>system</code>,
+<code>plugin.&lt;name&gt;.&lt;topic&gt;</code>.</p>
+<h2 id="plugins">Plugins<a class="headerlink" href="#plugins" title="Permanent link">&para;</a></h2>
+<p>See <a href="../PLUGINS/">PLUGINS.md</a> for the API. Built-in plugins worth reading as examples:</p>
+<table>
+<thead>
+<tr>
+<th>Plugin</th>
+<th>Shows how to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>virtual_switches</code></td>
+<td>provide switches (the smallest plugin)</td>
+</tr>
+<tr>
+<td><code>atmino</code></td>
+<td>build on <code>MqttSensorPlugin</code>: any number of sensor nodes in 20 lines</td>
+</tr>
+<tr>
+<td><code>nutrino</code></td>
+<td>extend <code>MqttSensorPlugin</code> with per-node commands, settings, routes and a panel</td>
+</tr>
+<tr>
+<td><code>kasa</code></td>
+<td>wrap an asyncio library: one event loop thread for the plugin's lifetime</td>
+</tr>
+<tr>
+<td><code>camera</code></td>
+<td>a capture provider that saves files; several devices from one <code>list</code> setting</td>
+</tr>
+<tr>
+<td><code>motion</code></td>
+<td>a stateful device with a reconnect watchdog, background jobs, a scheduled routine, a full page</td>
+</tr>
+<tr>
+<td><code>cloud_sync</code></td>
+<td>read the database incrementally, optional requirements, <code>ctx.every</code> with a live interval</td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-motion-plugin-in-more-detail">The motion plugin in more detail<a class="headerlink" href="#the-motion-plugin-in-more-detail" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a> connection watch (2 s)    connect when wanted; reconnect if STATUS frames stop for 2 s
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a> pose publisher (0.2 s)    plugin.motion.pose event; `pose` readings at log_interval_s
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a> routine scheduler (5 s)   due_trigger(times, last_check, now) → run_job("routine")
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a> job thread (one at a time)
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>     home / move / jog / routine
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>     moves: minimum-jerk setpoints streamed with Controller.stream(); the trajectory
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>     function raises Abort when stop/abort is requested, then STOP(drain=False)
+</code></pre></div>
+<p><code>kiichigo.Controller.move_to()</code> isn't used because it can't be interrupted from another thread:
+a STOP sent while it streams is followed by more setpoints, which restart the motion. Streaming
+our own trajectory and raising inside it ends the stream at the next setpoint.</p>
+<p>E-STOP and Stop bypass the job queue and go straight to the controller (its <code>_send</code> is
+locked; ACKs are matched by command id).</p>
+<h2 id="web-layer">Web layer<a class="headerlink" href="#web-layer" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>web/pages.py</code>: server-rendered shells (<code>templates/*.html</code>), one per page. The navigation
+  lists running plugins with <code>page=True</code>.</li>
+<li><code>web/api.py</code>: the JSON API (<a href="../API/">API.md</a>), error handlers mapping service exceptions
+  to status codes, plugin route dispatch, <code>panel.js</code> serving.</li>
+<li><code>static/js/hortis.js</code>: shared browser code: fetch wrapper, Socket.IO topic dispatch,
+  DOM builder, settings forms, schedule strips, plugin panel mounting.</li>
+<li><code>static/js/&lt;page&gt;.js</code>: one script per page.</li>
+<li><code>static/css/hortis.css</code>: one stylesheet; plugin panels reuse its classes.</li>
+<li><code>static/vendor/</code>: Socket.IO client and fonts, bundled so the interface works on a LAN without
+  internet.</li>
+</ul>
+<p>The server runs Flask-SocketIO in <code>threading</code> mode on Werkzeug (<code>socketio.run</code>, with
+<code>allow_unsafe_werkzeug</code>). That suits one platform on a LAN with a handful of viewers. eventlet
+(used by chip_interface) is no longer needed: nothing monkey-patches the standard library, so
+pyserial, paho and asyncio behave normally.</p>
+<h2 id="threads">Threads<a class="headerlink" href="#threads" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Thread</th>
+<th>Owner</th>
+<th>Period</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Werkzeug request threads</td>
+<td>web</td>
+<td>per request</td>
+</tr>
+<tr>
+<td><code>switch-engine</code> + <code>switch-io</code> pool (4)</td>
+<td>switches</td>
+<td>1 s</td>
+</tr>
+<tr>
+<td><code>plugin-status</code></td>
+<td>plugin manager</td>
+<td>2 s</td>
+</tr>
+<tr>
+<td><code>capture</code> pool (8)</td>
+<td>capture</td>
+<td>per capture</td>
+</tr>
+<tr>
+<td><code>install-&lt;plugin&gt;</code></td>
+<td>installer</td>
+<td>per install job</td>
+</tr>
+<tr>
+<td><code>health</code></td>
+<td>health monitor</td>
+<td>60 s</td>
+</tr>
+<tr>
+<td><code>backups</code></td>
+<td>backup service</td>
+<td>30 s (runs the daily backup at its time)</td>
+</tr>
+<tr>
+<td>paho network loop</td>
+<td>mqtt</td>
+<td>continuous</td>
+</tr>
+<tr>
+<td><code>&lt;plugin&gt;:&lt;name&gt;</code></td>
+<td>each plugin via <code>ctx.every</code> / <code>ctx.spawn</code></td>
+<td>plugin-defined</td>
+</tr>
+<tr>
+<td><code>kiichigo-reader</code></td>
+<td>kiichigo.Controller</td>
+<td>continuous</td>
+</tr>
+</tbody>
+</table>
+<p>MQTT callbacks run on the paho thread: keep them short (store, emit, maybe insert a row).</p>
+<h2 id="data-model">Data model<a class="headerlink" href="#data-model" title="Permanent link">&para;</a></h2>
+<p>What each column holds, payload formats, image files and the sync/archive flow, with
+analysis examples: <a href="../DATA/">DATA.md</a>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>experiments (experiment_id PK, name, description, crop, start_time, end_time, notes, created_at)
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>readings       (id, time, experiment_id, source, device_id, kind, payload JSON)
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>switch_events  (id, time, experiment_id, switch_id, state 0/1/NULL, source, detail)
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>capture_events (id, capture_id UNIQUE, time, experiment_id, trigger, run_id, location JSON, status, notes)
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>capture_items  (id, capture_id → capture_events, provider, ok, payload JSON, error)
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>images         (id, capture_id → capture_events, time, experiment_id, camera_id, stream,
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>                file_path (relative to the data dir), size_bytes, meta JSON,
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>                s3_key (s3://bucket/key once uploaded), archived_at (local file removed))
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>logbook        (id, time, created_at, updated_at, experiment_id, category, text, author, subject,
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>                capture_id, source person/system, deleted_at, history JSON, seq, influx_sent JSON)
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>logbook_photos (id, entry_id → logbook, time, file_path, size_bytes, content_type, original_name,
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>                removed_at, s3_key)
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>sync_state     (target, tbl, last_id, updated_at)
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>meta           (key, value)       schema_version (3), heartbeat
+</code></pre></div>
+<p>Reading kinds in use: <code>environment</code> (atmino), <code>nutrient_solution</code> (nutrino), <code>pose</code> (motion).
+<code>device_id</code> tells nodes of one kind apart: the node's hostname for atmino and nutrino.
+<code>switch_events.source</code>: <code>startup</code>, <code>manual</code>, <code>schedule</code>, <code>override</code>, <code>external</code>, <code>mode</code>,
+<code>plugin:&lt;name&gt;</code>.</p>
+<p>Compared to chip_interface: one <code>readings</code> table replaces <code>sensor_continuous</code>,
+<code>pose_continuous</code> and <code>scheduled_events_continuous</code>; <code>capture_items</code> replaces the per-type
+<code>*_events</code> tables (the payload is JSON either way), so a new kind of data needs no schema
+change.</p>
+<h2 id="design-decisions">Design decisions<a class="headerlink" href="#design-decisions" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Plugin API modelled on campi's (<code>PluginDefinition</code>, <code>ctx</code>, specs, <code>panel.js</code>)</td>
+<td>One mental model across the platform's software; campi's design had already proven itself.</td>
+</tr>
+<tr>
+<td>Switches as a core service, plugs as plugins</td>
+<td>Schedules, overrides and logging are the same for every kind of output; only the I/O differs.</td>
+</tr>
+<tr>
+<td>Capture providers instead of hard-coded logging in the motion plugin</td>
+<td>Any plugin can contribute to captures; manual and scheduled captures use the same path.</td>
+</tr>
+<tr>
+<td>One MQTT connection</td>
+<td>One place to configure the broker; no duplicated connect/reconnect code.</td>
+</tr>
+<tr>
+<td>One Socket.IO event with topics</td>
+<td>Easier to debug (<code>hortis.debug = true</code>), no per-device event names to keep in sync.</td>
+</tr>
+<tr>
+<td>Stored values without UI metadata</td>
+<td>Specs live in code; files stay readable and safe to edit by hand.</td>
+</tr>
+<tr>
+<td>Vanilla JS, no build step</td>
+<td>Edit and reload on the Pi; nothing to compile.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="invariants">Invariants<a class="headerlink" href="#invariants" title="Permanent link">&para;</a></h2>
+<p>Keep these true when changing the code:</p>
+<ol>
+<li>Plugins only import <code>hortis.plugin_api</code> (and the standard library / their own
+   dependencies). Anything they need from the core goes through <code>Context</code>.</li>
+<li>Everything a plugin registers through <code>ctx</code> is undone in <code>Context._shutdown()</code>.</li>
+<li><code>status()</code> and plugin routes never block on hardware for long: they read cached state.</li>
+<li>All hardware I/O for switches goes through the switch service's pool.</li>
+<li>Times stored in the database are UTC; schedules use local time.</li>
+<li><code>schedule.is_on</code> (Python) and <code>hortis.isOn</code> (JS) give the same answer.</li>
+<li>A settings change is validated completely before anything is stored or applied.</li>
+<li>Secrets never leave the server: APIs return only whether each is set.</li>
+</ol>
+<h2 id="cookbook">Cookbook<a class="headerlink" href="#cookbook" title="Permanent link">&para;</a></h2>
+<p><strong>Add a system setting.</strong> Add it to <code>SYSTEM_SPEC</code> in <code>core/system.py</code>; react to it in
+<code>Platform._system_changed</code>. The Settings page draws it.</p>
+<p><strong>Add an API endpoint.</strong> Add a route in <code>web/api.py</code> calling a service method; raise the
+service's error type for expected failures (they're mapped to 400/404/409).</p>
+<p><strong>Add a reading kind or capture data.</strong> Nothing in the core: <code>ctx.record(kind, payload)</code> /
+<code>ctx.register_capture_provider(fn)</code> in the plugin.</p>
+<p><strong>Add a switch type.</strong> A plugin with a <code>Switch</code> subclass (see <code>virtual_switches</code>).</p>
+<p><strong>Change the database schema.</strong> Change <code>SCHEMA</code> (used for new files), bump <code>SCHEMA_VERSION</code>,
+and add the SQL that upgrades existing files to <code>MIGRATIONS[new_version]</code>. Existing files are
+backed up (<code>…-before-vN.db</code>) before the upgrade runs.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../DATA/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Data reference">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Data reference
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../MIGRATION/" class="md-footer__link md-footer__link--next" aria-label="Next: Moving from chip_interface">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Moving from chip_interface
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      HORTIS · Horticultural Observation and Robotics
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/Horticultural-Observation-and-Robotics" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "navigation.footer", "navigation.instant", "toc.follow", "search.highlight", "search.suggest", "content.code.copy", "content.action.edit"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
