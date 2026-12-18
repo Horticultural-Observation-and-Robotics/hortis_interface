@@ -2,18 +2,23 @@
 # Installs / updates / removes kiichigo, the Python library that talks to the kiichigo motion
 # controller. It isn't on PyPI: it lives in the kiichigoMotion repository (host/python), next to
 # the firmware it talks to, so this script clones that repository into vendor/kiichigoMotion
-# (git-ignored), pulls it on later runs, and installs host/python into HORTIS's venv.
+# (git-ignored), checks out a version, and installs host/python into HORTIS's venv.
+#
+# The version: by default the one this HORTIS release was tested with, written in
+# hortis/plugins/motion/KIICHIGO_VERSION (tag v<that>). --ref chooses another.
 #
 # Run from Settings → Plugins (Install / update, Uninstall), or by hand from the HORTIS folder:
-#   bash hortis/plugins/motion/install.sh                     install, or pull and reinstall
-#   bash hortis/plugins/motion/install.sh --ref v1.1.0        pin a tag, branch or commit
+#   bash hortis/plugins/motion/install.sh                     install the tested version
+#   bash hortis/plugins/motion/install.sh --ref v2.1.0        another tag, branch or commit
+#   bash hortis/plugins/motion/install.sh --ref main          follow kiichigo's development
 #   bash hortis/plugins/motion/install.sh --repo URL          clone from a fork or an SSH URL
 #   bash hortis/plugins/motion/install.sh --src PATH          use your own checkout (not pulled)
 #   bash hortis/plugins/motion/install.sh --uninstall         remove the package (keeps vendor/)
 # scripts/install.sh runs this too (its --kiichigo-* options are passed here).
 #
-# Flash the firmware from the same version: the library refuses a controller whose protocol
-# version differs. A pinned tag or commit stays fixed on later runs; a branch is followed.
+# Flash the firmware from the same version (the .uf2 files of that kiichigoMotion release): the
+# library refuses a controller whose protocol version differs. A tag or commit stays fixed; a
+# branch is followed (pulled on every run).
 set -euo pipefail
 # shellcheck source=../../../scripts/plugin_lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../../../scripts/plugin_lib.sh"
@@ -28,7 +33,8 @@ if [ "$UNINSTALL" = 1 ]; then
     exit 0
 fi
 
-REPO_URL="$REPO_URL_DEFAULT"; REF=""; SRC=""
+TESTED="$(tr -d '[:space:]' < "$(dirname "${BASH_SOURCE[0]}")/KIICHIGO_VERSION")"
+REPO_URL="$REPO_URL_DEFAULT"; REF="v$TESTED"; SRC=""
 set -- "${ARGS[@]+"${ARGS[@]}"}"
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -93,3 +99,6 @@ if ! id -nG "$HORTIS_USER" | tr ' ' '\n' | grep -qx dialout; then
     warn "$HORTIS_USER isn't in the 'dialout' group, so it can't open the controller's serial port. Fix: sudo usermod -aG dialout $HORTIS_USER (or run 'sudo bash scripts/install.sh'), then restart HORTIS"
 fi
 echo; echo "Done: kiichigo from $desc (protocol version $pv). Flash the firmware from the same version."
+if [ "$REF" != "v$TESTED" ]; then
+    echo "Note: this HORTIS was tested with kiichigo $TESTED (tag v$TESTED); you chose '$REF'."
+fi

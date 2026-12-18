@@ -14,6 +14,7 @@ limits, limit switches, homing, soft limits, and stopping by itself if HORTIS go
 | Limit switches | one per axis, read through an MCP23S17 GPIO expander |
 | Power | 24 V supply for the motors |
 | Connects to HORTIS | USB (`/dev/ttyACM0`) |
+| Version | **kiichigo 2.x** (HORTIS installs the library 2.0.0): see [Compatible versions](../getting-started/platforms.md#compatible-versions) |
 | Documentation | [kiichigo motion docs](https://mohas95.github.io/kiichigoMotion/): board reference, schematic, first power-up, tuning |
 | HORTIS plugin | [Motion platform](../plugins/motion.md) |
 
@@ -32,13 +33,16 @@ gantry may go) and a speed fraction of those maxima.
 
 ## Setting it up
 
-1. **Firmware:** build and flash kiichigoMotion, then go through its
+1. **Firmware:** flash the controller with the firmware of the kiichigo release HORTIS uses,
+   [v2.0.0](https://github.com/mohas95/kiichigoMotion/releases/tag/v2.0.0): the
+   `kiichigoMotion-2.0.0-<board>.uf2` for your Pico (hold BOOTSEL while plugging it in, then copy
+   the file to the drive that appears). Then go through its
    [first power-up checklist](https://mohas95.github.io/kiichigoMotion/) (units, directions,
    homing) with its own examples, before HORTIS drives it.
 2. **Python library:** HORTIS's install script installs the `kiichigo` library from the same
-   repository (see [Install → The kiichigo library](../getting-started/install.md#the-kiichigo-library)).
-   Use the **same version as the firmware**: the library refuses a controller whose protocol
-   version differs.
+   release (see [Install → The kiichigo library](../getting-started/install.md#the-kiichigo-library)).
+   Firmware and library must come from the **same release**: the library refuses a controller
+   whose protocol version differs.
 3. **Connect:** plug the controller in by USB; it appears as `/dev/ttyACM0` (`ls /dev/ttyACM*`).
    HORTIS's user must be in the `dialout` group (the install script does it).
 4. **In HORTIS:** enable **Motion platform**, set the **port** and the **workspace limits** of your

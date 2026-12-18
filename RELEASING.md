@@ -3,7 +3,7 @@
 For maintainers of hortis_interface. To install or update HORTIS, see
 the [installation guide](https://horticultural-observation-and-robotics.github.io/hortis_interface/latest/getting-started/install/).
 
-**Contents:** [Versions](#versions) · [Automatic tests](#automatic-tests) ·
+**Contents:** [Versions](#versions) · [Versions of the other projects](#versions-of-the-other-projects) · [Automatic tests](#automatic-tests) ·
 [Releasing a new version](#releasing-a-new-version) · [When a release fails](#when-a-release-fails) ·
 [Publishing an existing tag](#publishing-an-existing-tag) · [How the workflows work](#how-the-workflows-work)
 
@@ -26,6 +26,34 @@ Say in `CHANGES.md` if a version adds one.
 The plugin API has its own number, `API_VERSION` in `hortis/plugin_api.py`. Raise it only when
 plugins written for the old one would break, and that is a major HORTIS version too.
 
+## Versions of the other projects
+
+HORTIS works with four projects that have their own releases. Each HORTIS release states which
+versions it works with, in the [Compatible versions](https://horticultural-observation-and-robotics.github.io/hortis_interface/latest/getting-started/platforms/#compatible-versions)
+table (`docs/getting-started/platforms.md`), and its release notes repeat it.
+
+| Project | How HORTIS depends on it | Where its version is set |
+|---|---|---|
+| **kiichigo** | HORTIS installs its Python library | `hortis/plugins/motion/KIICHIGO_VERSION`: install.sh, the Install / update button and the CI install that tag (`v` + the version). The motion panel warns about another major version. |
+| **campi** | its HTTP API, over the network | `CAMPI_MAJOR` in `hortis/plugins/camera/__init__.py`: the cameras panel warns about another major version. |
+| **atmino**, **nutrino** | their MQTT topics and messages | nothing to pin: the plugins read every message layout since 0.2.0. |
+
+**When kiichigo releases a new version:**
+
+- **Same major version** (2.0.0 → 2.1.0): nothing has to change, HORTIS keeps working. To make new
+  installs use it, write the new version in `KIICHIGO_VERSION` and in the table, and push: the
+  tests then run against it on every push. Say so in CHANGES.md ("installs kiichigo 2.1.0").
+- **New major version** (3.0.0): its library API or protocol changed. Update the motion plugin
+  (and `tests/fake_kiichigo.py`, the fake controller the tests use) for it, then move
+  `KIICHIGO_VERSION` and the table, in a new minor or major HORTIS version. Users must then flash
+  the new firmware too: say so in CHANGES.md.
+
+`tests/test_dependencies.py` checks that `KIICHIGO_VERSION`, the docs table and the warnings
+agree, so the two can't drift apart.
+
+**When campi or the sensor firmware change their API or messages:** update the plugin, the
+table and the release notes' "Works with" line (in `.github/workflows/release.yml`) together.
+
 ## Automatic tests
 
 Every push to `main` and every pull request runs [`.github/workflows/tests.yml`](https://github.com/Horticultural-Observation-and-Robotics/hortis_interface/blob/main/.github/workflows/tests.yml):
@@ -47,7 +75,9 @@ supported range changes, change the `python` list in the workflow and `requires-
 
 ## Releasing a new version
 
-1. Change `__version__` in `hortis/__init__.py`.
+1. Change `__version__` in `hortis/__init__.py`. Check the
+   [versions of the other projects](#versions-of-the-other-projects): the table and
+   `KIICHIGO_VERSION` should name the versions you tested this release with.
 2. Add a section at the top of `CHANGES.md`, headed `## x.y.z (YYYY-MM-DD)`, for the changes since
    the last release (rename `## Unreleased` if you collected them there). It becomes the release
    notes, so write it for the people who run HORTIS, including anything they must do when

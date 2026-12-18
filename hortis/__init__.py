@@ -15,4 +15,4 @@ shared core services:
 See README.md for an overview and docs/ARCHITECTURE.md for how the parts fit together.
 """
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"

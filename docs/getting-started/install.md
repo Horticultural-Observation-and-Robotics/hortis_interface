@@ -77,25 +77,30 @@ the **kiichigoMotion** repository (`host/python`), next to the firmware it talks
 on PyPI, so the motion plugin's install script (run by `scripts/install.sh`, or the Motion
 platform card's **Install / update** button) fetches the repository:
 
+- **Which version:** the one this HORTIS release was tested with, written in
+  `hortis/plugins/motion/KIICHIGO_VERSION` (now **2.0.0**, the tag `v2.0.0`). See
+  [Compatible versions](platforms.md#compatible-versions).
 - **First run:** clones `https://github.com/mohas95/kiichigoMotion.git` into
-  `vendor/kiichigoMotion` (git-ignored) and installs `vendor/kiichigoMotion/host/python` into
-  the venv.
-- **Later runs:** fetch and fast-forward that checkout, then reinstall the package, so
-  `sudo bash scripts/install.sh`, or the button, also updates kiichigo.
-- It prints the version it installed (`git describe`, e.g. `v1.0.0-3-gad46bac`) and the
-  protocol version. **Flash the firmware from the same version**: `kiichigo.Controller` refuses
-  a controller whose protocol version differs, and the motion panel then shows that error.
+  `vendor/kiichigoMotion` (git-ignored), checks out that tag, and installs
+  `vendor/kiichigoMotion/host/python` into the venv.
+- **Later runs:** fetch, check out the tested version again (a new HORTIS release may move it),
+  and reinstall the package. So updating HORTIS also updates kiichigo when needed.
+- It prints the version it installed (`git describe`, e.g. `v2.0.0`) and the protocol version.
+  **Flash the firmware from the same release** (`kiichigoMotion-2.0.0-<board>.uf2` on its
+  [releases page](https://github.com/mohas95/kiichigoMotion/releases)): `kiichigo.Controller`
+  refuses a controller whose protocol version differs, and the motion panel then shows that
+  error.
 
 | Option | |
 |---|---|
-| `--kiichigo-ref REF` | pin a tag, branch or commit (e.g. the one you flashed). A tag or commit stays fixed on later runs until you pass another `--kiichigo-ref`; a branch is followed. Versions before the Python library existed (e.g. `v1.0.0`) are refused with a message. |
+| `--kiichigo-ref REF` | install another tag, branch or commit instead, e.g. `main` to follow kiichigo's development. A branch is pulled on each run that passes it. Runs without the option (and the button) go back to the tested version. Versions before the Python library existed (e.g. `v1.0.0`) are refused with a message. |
 | `--kiichigo-repo URL` | clone from a fork or mirror. For a private repository use the SSH URL (`git@github.com:...`) and give the user a deploy key; git never prompts, it fails with a message instead. |
 | `--kiichigo-src PATH` | use a checkout you already have, e.g. `/path/to/kiichigoMotion`. It is installed but not pulled. |
 | `--no-kiichigo` | skip it; install it later with the Motion platform card's button. |
 
 The same options work on the plugin's script directly, without the `kiichigo-` prefix:
-`bash hortis/plugins/motion/install.sh --ref v1.1.0` (the button always runs it without
-options: it follows the branch, or stays on the version you pinned). By hand without the script:
+`bash hortis/plugins/motion/install.sh --ref main` (the button always runs it without
+options, so it installs the tested version). By hand without the script:
 `venv/bin/pip install <kiichigoMotion checkout>/host/python`, or `pip install -e ...` while developing
 the library.
 

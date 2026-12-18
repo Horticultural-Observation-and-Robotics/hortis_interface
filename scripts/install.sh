@@ -15,8 +15,9 @@
 #
 # The motion platform's Python library (kiichigo) lives in the kiichigoMotion repository, next to
 # the firmware it talks to. hortis/plugins/motion/install.sh clones that repository into
-# vendor/kiichigoMotion (git-ignored), pulls it on later runs, and installs host/python from it:
-#   --kiichigo-ref TAG|BRANCH|COMMIT   check out this version (default: the repository's default branch)
+# vendor/kiichigoMotion (git-ignored), checks out the version this HORTIS was tested with
+# (hortis/plugins/motion/KIICHIGO_VERSION), and installs host/python from it:
+#   --kiichigo-ref TAG|BRANCH|COMMIT   check out another version instead (e.g. main to follow development)
 #   --kiichigo-repo URL                clone from another URL (default: https://github.com/mohas95/kiichigoMotion.git)
 #   --kiichigo-src PATH                use a checkout you already have instead (it is not pulled)
 #   --no-kiichigo                      skip it (the motion plugin then can't be enabled)

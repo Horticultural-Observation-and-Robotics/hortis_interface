@@ -10,7 +10,8 @@ lens calibration. HORTIS uses that API at every capture event.
 | Computer | a Raspberry Pi (or any Debian-based Linux computer) per camera |
 | Cameras | USB webcams (V4L2), and Luxonis OAK cameras (DepthAI v3) with pipelines such as colour + aligned depth in millimetres (`rgbd`) |
 | Connects to HORTIS | the network: HORTIS calls `GET /capture?format=zip&streams=...` |
-| Documentation | the [campi README](https://github.com/mohas95/campi_server#readme) and its `docs/` (install, cameras, API) |
+| Version | **campi 1.x** (the Cameras panel warns about another major version): see [Compatible versions](../getting-started/platforms.md#compatible-versions) |
+| Documentation | the [campi documentation](https://mohas95.github.io/campi_server/) (install, cameras, API) |
 | HORTIS plugin | [Cameras (campi)](../plugins/camera.md) |
 
 !!! photo "Photo to add: a camera on the gantry"

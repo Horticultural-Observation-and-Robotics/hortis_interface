@@ -1,7 +1,37 @@
 # Changes
 
-## Unreleased
+## 1.1.0 (2026-12-17)
 
+**Explicit versions of the projects HORTIS works with.** HORTIS now installs a fixed, tested
+version of the motion library (kiichigo 2.0.0), the docs list which kiichigo, campi and sensor
+firmware versions go with each HORTIS, and the panels warn about a mismatch. A new icon.
+
+**When updating:** `sudo bash scripts/install.sh` installs kiichigo 2.0.0. Then flash the motion
+controller with `kiichigoMotion-2.0.0-<board>.uf2` from the
+[kiichigoMotion v2.0.0 release](https://github.com/mohas95/kiichigoMotion/releases/tag/v2.0.0), and
+check the motion positions (below).
+
+- **Pinned kiichigo version.** The installer, the Motion platform's **Install / update** button
+  and the automatic tests now install **kiichigo 2.0.0** (its first release, tag `v2.0.0`)
+  instead of whatever kiichigoMotion's development branch held at the time. The version is set in
+  `hortis/plugins/motion/KIICHIGO_VERSION`; `--kiichigo-ref` (or `--ref` on the plugin's script)
+  still installs another one, such as `main`.
+- **Check your motion positions after flashing the 2.0.0 firmware.** HORTIS converts nothing;
+  this is about the controller firmware. Firmware built before kiichigo's drive-train fix used
+  the wrong pulley and lead-screw sizes, so every x/y move went 1.2 times as far as asked, and
+  every z move 4 times. With 2.0.0, positions are true millimetres. So:
+  - waypoints and workspace limits you found by **jogging the gantry with the old firmware**
+    now stop short of the same spots: multiply x and y by 1.2 and z by 4 (a waypoint saved at
+    x = 100 becomes 120);
+  - values you **measured on the frame**, or set up with the 2.0.0 firmware, are right as they are.
+
+  To check: home, jog x by 100 and measure that the gantry moved 100 mm.
+- **Compatible versions** table in the docs (Getting started → Supported platforms): which
+  kiichigo, campi, atmino and nutrino versions go with this HORTIS. The release notes repeat it.
+- **Version warnings:** the Motion platform panel warns when the installed kiichigo isn't 2.x (a Pi
+  that installed it before this change reports 0.2.0), and the Cameras panel warns when a campi
+  server isn't 1.x (read from its `/server`). The motion state also reports the installed kiichigo
+  version and the controller's protocol version.
 - **A new icon** (the leaf in braces) in the browser tab, for the web page and the documentation
   site: `hortis/web/static/img/` (`favicon.ico` with 16, 32 and 48 px, `icon-192.png`, and
   `apple-touch-icon.png` for a phone's home screen).

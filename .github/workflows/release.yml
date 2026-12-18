@@ -115,6 +115,9 @@ jobs:
             echo
             echo "Settings and data are kept. A database upgrade, if this version has one, happens on the first start, after a backup."
             echo
+            kiichigo="$(tr -d '[:space:]' < hortis/plugins/motion/KIICHIGO_VERSION)"
+            echo "**Works with:** kiichigo ${kiichigo%%.*}.x (installs $kiichigo: flash the controller with \`kiichigoMotion-$kiichigo-<board>.uf2\` from [its release](https://github.com/mohas95/kiichigoMotion/releases/tag/v$kiichigo)), campi 1.x, atmino and nutrino firmware 1.0.0 or later. Details: [Compatible versions]($docs/getting-started/platforms/#compatible-versions)."
+            echo
             echo "Tested on Python 3.11 and 3.13, on 64-bit ARM and x86 (commit $(git rev-parse HEAD))."
           } > notes.md
           cat notes.md

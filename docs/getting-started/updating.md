@@ -1,13 +1,15 @@
 # Updating
 
 Each version is a [release](https://github.com/Horticultural-Observation-and-Robotics/hortis_interface/releases)
-with notes on what changed. Read them before updating; a new **major** version (2.0.0) can need
-something else updated too (a plugin, the firmware of a node). To move the Pi to a release:
+with notes on what changed. Read them before updating: they say when something else must be
+updated too, such as the motion controller's firmware. Which versions of kiichigo, campi and
+the sensor firmware go with each HORTIS: [Compatible versions](platforms.md#compatible-versions).
+To move the Pi to a release:
 
 ```bash
 cd ~/repo/hortis_interface
 git fetch --tags
-git checkout v1.0.1                  # the release you want
+git checkout v1.1.0                  # the release you want
 sudo bash scripts/install.sh         # updates the packages and kiichigo, restarts the service
 ```
 

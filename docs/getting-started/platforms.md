@@ -39,3 +39,31 @@ hardware. Run the tests on your Pi after installing to check it ([Developers](..
 
 Sensor firmware older than 1.0.0 still works, but only one node of each kind (see
 [Sensor nodes](../guide/sensors.md)).
+
+## Compatible versions
+
+The other projects HORTIS works with have their own versions. This table is for the HORTIS
+version these docs belong to (the menu next to the title switches version). All four projects
+use [semantic versioning](https://semver.org/): within one major version (2.x, 1.x), a newer
+release keeps working with the same HORTIS.
+
+| Project | Works with | Installed / recommended | How HORTIS gets it |
+|---|---|---|---|
+| **kiichigo** (motion library and controller firmware) | 2.x | **2.0.0** | HORTIS installs the library itself: the tag `v2.0.0` of [kiichigoMotion](https://github.com/mohas95/kiichigoMotion/releases). Flash the controller with the firmware of **the same release** (`kiichigoMotion-2.0.0-<board>.uf2`). |
+| **atmino** firmware | 1.0.0 or later; 0.2.0 with one node only | 1.0.1 | flashed on each node ([releases](https://github.com/Horticultural-Observation-and-Robotics/atmino_pico_firmware/releases)); HORTIS reads its MQTT messages |
+| **nutrino** firmware | 1.0.0 or later; 0.2.0 with one node only | 1.0.1 | flashed on each node ([releases](https://github.com/Horticultural-Observation-and-Robotics/nutrino_pico_firmware/releases)); HORTIS reads its MQTT messages and sends commands |
+| **campi** | 1.x | the latest 1.x | runs on each camera's Pi ([releases](https://github.com/mohas95/campi_server/releases)); HORTIS uses its HTTP API |
+
+What HORTIS checks, so a mismatch shows up as a clear message instead of odd behaviour:
+
+- **kiichigo:** the Motion platform panel warns when the installed library isn't 2.x. The
+  library itself refuses a controller whose protocol version differs from its own, and the panel
+  shows that error: flash the firmware from the same kiichigoMotion release as the library.
+- **campi:** the Cameras panel warns when a camera server isn't campi 1.x (it reads the version
+  from campi's `/server`).
+- **atmino and nutrino:** not checked: the firmware doesn't report its version over MQTT. The
+  plugins read both message layouts (0.2.0's and 1.0.0's).
+
+To try another kiichigo version, for example its development branch:
+`bash hortis/plugins/motion/install.sh --ref main`. The **Install / update** button always goes
+back to the version in this table.

@@ -21,7 +21,9 @@ chip_interface fetched a single ``/lossless_frame`` PNG; the data API gives sync
 multi-stream captures with calibration, which is what downstream analysis needs.
 
 The panel shows each camera's live view (straight from campi, so it doesn't load this server)
-and its health.
+and its health. The health check also reads each server's version (``GET <url>/server``) and
+warns when it isn't campi 1.x, the major version this plugin uses (campi changes its major
+version before it changes its API in a way that breaks clients).
 
 Endpoints
     GET /plugins/camera/cameras     each camera's url, health and streams
@@ -34,9 +36,22 @@ import json
 import time
 import zipfile
 from pathlib import Path
-from typing import Dict
+from typing import Dict, Optional
 
 from hortis.plugin_api import Plugin, PluginDefinition, PythonPackage
+
+CAMPI_MAJOR = 1     # the campi major version whose API this plugin uses
+
+
+def campi_warning(key: str, version: Optional[str]) -> Optional[str]:
+    """A warning when a campi server isn't the major version this plugin uses. None when it is,
+    or when its version is unknown (an older campi, or the server didn't answer /server)."""
+    if not version:
+        return None
+    if version.split(".")[0] == str(CAMPI_MAJOR):
+        return None
+    return (f"{key}: campi {version}, but this HORTIS works with campi {CAMPI_MAJOR}.x: "
+            f"update HORTIS, or install campi {CAMPI_MAJOR}.x on that camera")
 
 
 class CameraPlugin(Plugin):
@@ -70,8 +85,19 @@ class CameraPlugin(Plugin):
                               "health": info.get("health"), "sync_groups": info.get("sync_groups")})
             except Exception as e:
                 entry.update({"ok": False, "error": _short(e)})
+            else:
+                entry["campi_version"] = self._campi_version(base)
             self.health[cam["key"]] = entry
         self.ctx.emit("health", self.health)
+
+    def _campi_version(self, base: str) -> Optional[str]:
+        try:
+            r = self._get(f"{base}/server")
+            if not r.ok:
+                return None
+            return str(r.json().get("version") or "") or None
+        except Exception:
+            return None
 
     def capture(self, cam: dict, req) -> dict:
         base = cam["url"].rstrip("/")
@@ -147,6 +173,9 @@ class CameraPlugin(Plugin):
             hs = (h.get("health") or {}).get("status")
             if h.get("ok") and hs and hs != "ok":
                 warnings.append(f"{k}: camera {hs}")
+            version_warning = campi_warning(k, h.get("campi_version"))
+            if version_warning:
+                warnings.append(version_warning)
         ok = len(cams) - len(bad)
         return {"state": "running" if not bad else "degraded",
                 "summary": f"{ok}/{len(cams)} camera{'s' if len(cams) != 1 else ''} reachable",

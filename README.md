@@ -64,9 +64,10 @@ On the Raspberry Pi (Raspberry Pi OS), from this folder:
 sudo bash scripts/install.sh                  # add --with-broker to run the MQTT broker on this Pi
 ```
 
-This installs everything (including the kiichigo motion library, cloned from the
+This installs everything (including the kiichigo motion library, version 2.0.0 from the
 kiichigoMotion repository), sets HORTIS up as a service that starts on boot, and prints the
-address to open. To update, see [Updating](docs/getting-started/updating.md). Options: `--help`, and
+address to open. Which versions of kiichigo, campi and the sensor firmware go with this HORTIS:
+[Compatible versions](docs/getting-started/platforms.md#compatible-versions). To update, see [Updating](docs/getting-started/updating.md). Options: `--help`, and
 [Install](docs/getting-started/install.md).
 
 For development on any computer:

@@ -43,6 +43,7 @@ import threading
 import time
 import uuid
 from datetime import datetime
+from pathlib import Path
 from typing import Dict, List, Optional
 
 from flask import request
@@ -50,7 +51,34 @@ from flask import request
 from hortis.plugin_api import Plugin, PluginDefinition, PythonPackage, schedule as sched
 
 AXES = ("x", "y", "z")
-KIICHIGO_HINT = "bash hortis/plugins/motion/install.sh (clones kiichigoMotion, installs host/python)"
+# The kiichigo version this HORTIS release was tested with: install.sh installs tag v<this>, and
+# the panel warns when another major version is installed. Change it with the docs' table
+# (docs/getting-started/platforms.md, "Compatible versions"): a test checks they agree.
+KIICHIGO_TESTED = (Path(__file__).with_name("KIICHIGO_VERSION")).read_text().strip()
+KIICHIGO_HINT = f"bash hortis/plugins/motion/install.sh (installs kiichigo {KIICHIGO_TESTED} from kiichigoMotion)"
+
+
+def kiichigo_installed() -> Optional[str]:
+    """The installed kiichigo version, or None if it isn't installed."""
+    from importlib import metadata
+    try:
+        return metadata.version("kiichigo")
+    except metadata.PackageNotFoundError:
+        return None
+
+
+def kiichigo_warning(installed: Optional[str]) -> Optional[str]:
+    """A warning when the installed kiichigo isn't the major version HORTIS was tested with
+    (semantic versioning: the same major version keeps the API). None if it is, or if kiichigo
+    isn't installed (the plugin's requirement check says so)."""
+    if installed is None:
+        return None
+    tested = KIICHIGO_TESTED.split(".")[0]
+    if installed.split(".")[0] == tested:
+        return None
+    return (f"kiichigo {installed} is installed, but this HORTIS works with kiichigo {tested}.x "
+            f"(tested with {KIICHIGO_TESTED}). Settings → Plugins → Motion platform → Install / update "
+            f"installs {KIICHIGO_TESTED}; then flash the controller firmware from the same release.")
 
 
 class Abort(Exception):
@@ -530,11 +558,13 @@ class MotionPlugin(Plugin):
                                 "max_acceleration": j.max_acceleration, "can_home": j.can_home,
                                 "soft_limits": j.soft_limits, "min": j.min_position, "max": j.max_position}
                                for j in self.ctl.info.joints],
-                    "stream_period_ms": self.ctl.info.stream_period_us / 1000}
+                    "stream_period_ms": self.ctl.info.stream_period_us / 1000,
+                    "protocol_version": self.ctl.info.protocol_version}
         return {"connection": {"state": self.conn_state, "error": self.conn_error,
                                "port": self.ctx.settings["port"], "auto": self.want_connected},
                 "pose": self.pose(), "controller": info, "job": self.job, "events": self.events[-10:],
                 "limits": self.limits(),
+                "kiichigo": {"installed": kiichigo_installed(), "tested": KIICHIGO_TESTED},
                 "routine": {"enabled": self.ctx.settings["routine_enabled"], "times": times,
                             "next": nxt.isoformat() if nxt else None, "last_run": self.last_run}}
 
@@ -556,6 +586,9 @@ class MotionPlugin(Plugin):
         if self.job and self.job["state"] == "running":
             summary += f", {self.job['name']}: {self.job['progress']}"
         st = self.full_state()
+        version_warning = kiichigo_warning(st["kiichigo"]["installed"])
+        if version_warning:
+            warnings.append(version_warning)
         st.update({"state": state, "summary": summary, "warnings": warnings})
         return st
 

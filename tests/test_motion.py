@@ -78,3 +78,16 @@ def test_lost_connection_reconnects(motion, client):
     first = motion.fakes[0]
     first.close()
     assert wait_for(lambda: len(motion.fakes) > 1 and motion.conn_state == "connected", 10)
+
+
+def test_kiichigo_version_in_the_state_and_warnings(motion, client, monkeypatch):
+    import hortis.plugins.motion as m
+    state = client.get("/plugins/motion/state").json
+    assert state["kiichigo"] == {"installed": m.kiichigo_installed(), "tested": m.KIICHIGO_TESTED}
+    assert state["controller"]["protocol_version"] == kiichigo.protocol.PROTOCOL_VERSION
+    assert not any("kiichigo" in w for w in motion.status()["warnings"])
+
+    # a Pi that installed kiichigo from its development branch before HORTIS pinned a version
+    monkeypatch.setattr(m, "kiichigo_installed", lambda: "0.2.0")
+    warnings = motion.status()["warnings"]
+    assert any("kiichigo 0.2.0 is installed" in w for w in warnings), warnings
