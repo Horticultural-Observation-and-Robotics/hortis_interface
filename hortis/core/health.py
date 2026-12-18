@@ -47,6 +47,10 @@ class HealthMonitor:
         self._issues: Dict[str, dict] = {}
         self._dismissed: set = set()
         self._lock = threading.Lock()
+        # One check at a time (the background thread, start-up and the web API all run them): a
+        # check's consequences, such as its logbook entry, are done when it returns. Re-entrant,
+        # in case something a check calls triggers another.
+        self._check_lock = threading.RLock()
         self._stop = threading.Event()
         self._thread: Optional[threading.Thread] = None
         self._last_integrity = 0.0
@@ -91,6 +95,10 @@ class HealthMonitor:
 
     # ------------------------------------------------------------------ checks
     def check(self, integrity: bool = False) -> List[dict]:
+        with self._check_lock:
+            return self._check(integrity)
+
+    def _check(self, integrity: bool) -> List[dict]:
         issues: Dict[str, dict] = {}
         self._check_disk(issues)
         self._check_database(issues, integrity)

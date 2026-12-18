@@ -1,5 +1,14 @@
 # Changes
 
+## 1.1.1 (2026-12-17)
+
+A bug fix. Nothing to do when updating.
+
+- **Fixed:** two health checks running at the same time (the background one and one from the web
+  page) could return before the logbook entry about a problem was written, so it appeared a
+  moment later. Checks now run one at a time. This also made one of the automatic tests fail
+  now and then.
+
 ## 1.1.0 (2026-12-17)
 
 **Explicit versions of the projects HORTIS works with.** HORTIS now installs a fixed, tested
